@@ -109,7 +109,11 @@ body.dark .btn.primary{color:#0d1626}
 .qtyl{color:var(--muted);font-size:15px;margin-left:8px}
 .del{width:48px;height:48px;border:0;background:none;font-size:26px;color:var(--ph);-webkit-flex:none;flex:none}
 .sec-title{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:18px 4px 8px;font-weight:700}
-.freq .chip{padding:0 14px;font-size:15px;background:var(--alt)}
+/* Vorschläge: eine kompakte, wischbare Zeile */
+.chips.freq{-webkit-flex-wrap:nowrap;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:-2px 0 6px;padding-bottom:2px}
+.chips.freq::-webkit-scrollbar{display:none}
+.freq .chip{-webkit-flex:none;flex:none;min-height:30px;padding:0 10px;font-size:13px;margin:0 6px 2px 0;background:var(--alt);color:var(--muted);border-radius:15px}
+.freq .flabel{-webkit-flex:none;flex:none;font-size:12px;color:var(--muted);line-height:30px;margin-right:6px}
 
 /* Essen */
 .meal-row{display:-webkit-flex;display:flex;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
@@ -188,6 +192,18 @@ select.inp{background:var(--input) url("data:image/svg+xml;utf8,<svg xmlns='http
 #toast{position:fixed;left:50%;bottom:104px;-webkit-transform:translateX(-50%);transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:12px;font-size:16px;z-index:70;opacity:0;-webkit-transition:opacity .25s;transition:opacity .25s;pointer-events:none;max-width:90%;text-align:center}
 #toast.show{opacity:1}
 main{overflow-x:hidden}
+/* Notizen & ToDo */
+.subseg button{min-width:120px}
+.subseg .cnt{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:var(--heart);color:#fff;font-size:12px;line-height:20px;font-weight:700}
+.who-sel{-webkit-flex:none;flex:none;width:118px;height:52px;border:1px solid var(--line);border-radius:12px;padding:0 8px;font-size:15px;background:var(--input);color:var(--ink);margin-right:8px;-webkit-appearance:none}
+.todo .item-text{line-height:1.3}
+.todo .tmeta{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.todo .tmeta.late{color:var(--hol);font-weight:600}
+.todo .tmeta.today{color:var(--accent);font-weight:600}
+.todo .av{width:26px;height:26px;margin-left:6px}
+.wbadge.kid-sick{background:#fbe3e3;border-style:solid;border-color:#efc2c2}
+body.dark .wbadge.kid-sick{background:#3d1f24;border-color:#653139}
+.wrow.kid{padding-bottom:4px}
 /* iPhone/iPad als Web-App: Kopfzeile unter die Unschärfe-Zone am oberen Rand rücken */
 body.standalone header{padding-top:42px}
 
@@ -324,6 +340,9 @@ body.dark .tag.kids{color:#c6aef0}
 
   /* Tabs */
   #tabs button{min-height:56px;font-size:10px;padding:6px 0 8px;letter-spacing:-.2px}
+  .who-sel{width:92px;height:48px;font-size:14px;margin-right:6px}
+  .subseg{display:-webkit-flex;display:flex;width:100%}
+  .subseg button{-webkit-flex:1;flex:1;min-width:0}
   body.standalone header{padding-top:40px}
   .bd-next .big{font-size:34px}
   #tabs .ti{font-size:22px}
@@ -455,7 +474,18 @@ body.dark .mlabel.fer{color:#d8bb62}
     </section>
 
     <section id="v-notes" class="view">
-      <div id="notesBody"></div>
+      <div class="toolbar">
+        <div class="seg subseg"><button data-act="notes-sub" data-sub="notes" id="segNotes">&#128221; Notizen</button><button data-act="notes-sub" data-sub="todo" id="segTodo">&#9989; ToDo</button></div>
+      </div>
+      <div id="notesPane"><div id="notesBody"></div></div>
+      <div id="todoPane" style="display:none">
+        <form class="add-row" id="todoForm" autocomplete="off">
+          <input id="todoInput" type="text" placeholder="Was ist zu tun?" autocomplete="off" autocorrect="on">
+          <select id="todoWho" class="who-sel" aria-label="Für wen"></select>
+          <button class="btn primary" type="submit">Dazu</button>
+        </form>
+        <div id="todoList"></div>
+      </div>
     </section>
 
     <section id="v-bday" class="view">
@@ -468,7 +498,7 @@ body.dark .mlabel.fer{color:#d8bb62}
     <button data-act="tab" data-tab="cal"><span class="ti">&#128197;</span>Kalender</button>
     <button data-act="tab" data-tab="shop"><span class="ti">&#128722;</span>Einkauf</button>
     <button data-act="tab" data-tab="meal"><span class="ti">&#127869;</span>Essen</button>
-    <button data-act="tab" data-tab="notes"><span class="ti">&#128221;</span>Notizen</button>
+    <button data-act="tab" data-tab="notes"><span class="ti">&#128221;</span><span class="tl-long">Notizen &amp; ToDo</span><span class="tl-short">Notiz/ToDo</span></button>
     <button data-act="tab" data-tab="bday"><span class="ti">&#127874;</span><span class="tl-long">Geburtstage</span><span class="tl-short">Geburtst.</span></button>
   </nav>
 </div>
@@ -485,7 +515,7 @@ body.dark .mlabel.fer{color:#d8bb62}
 var STORE_KEY = 'familienplaner-v1';
 var FREQ_KEY = 'familienplaner-freq';
 var UI_KEY = 'familienplaner-ui';
-var COLS = ['events', 'shopping', 'meals', 'notes', 'work', 'birthdays'];
+var COLS = ['events', 'shopping', 'meals', 'notes', 'work', 'birthdays', 'todos'];
 var GONE_COLS = {work:1, meals:1, birthdays:1};
 var TRASH = [['paper','Papier','#2f6fdc'], ['rest','Restmüll','#59606b'], ['bio','Biomüll','#8a5a2b'], ['yellow','Gelbe Tonne','#e0b400']];
 function defaultExtra(){
@@ -549,8 +579,8 @@ var FERIEN = [
 ];
 
 /* ---------- Zustand ---------- */
-var S = {members: clone(DEFAULT_MEMBERS), pattern: {}, extra: defaultExtra(), events:{}, shopping:{}, meals:{}, notes:{}, work:{}, birthdays:{}, gone:{}};
-var UI = {tab:'today', calMode:'week', calRef:today(), mealRef:today(), filter:[]};
+var S = {members: clone(DEFAULT_MEMBERS), pattern: {}, extra: defaultExtra(), events:{}, shopping:{}, meals:{}, notes:{}, work:{}, birthdays:{}, todos:{}, gone:{}};
+var UI = {notesSub:'notes', tab:'today', calMode:'week', calRef:today(), mealRef:today(), filter:[]};
 var PREFS = {theme:'auto', big:false, hol:true, ferien:true, karneval:true};
 var db = null;
 var syncState = 'connecting';
@@ -585,12 +615,20 @@ var toastTimer;
 function toast(msg){ var t = $('toast'); t.textContent = msg; t.className = 'show'; clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.className = ''; }, 2400); }
 
 /* ---------- Speicherung ---------- */
-var persistTimer;
+var persistTimer, persistPending = false;
 function persist(){
+  persistPending = true;
   clearTimeout(persistTimer);
   persistTimer = setTimeout(function(){
+    persistPending = false;
     try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {}
   }, 250);
+}
+function persistNow(){
+  if (!persistPending) return;
+  persistPending = false;
+  clearTimeout(persistTimer);
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {}
 }
 function loadCache(){
   try {
@@ -609,11 +647,12 @@ function loadCache(){
     var u = JSON.parse(localStorage.getItem(UI_KEY) || '{}');
     if (u.tab) UI.tab = u.tab;
     if (u.calMode) UI.calMode = u.calMode;
+    if (u.notesSub === 'todo' || u.notesSub === 'notes') UI.notesSub = u.notesSub;
     if (Array.isArray(u.filter)) UI.filter = u.filter;
     if (u.prefs && typeof u.prefs === 'object') Object.keys(PREFS).forEach(function(k){ if (k in u.prefs) PREFS[k] = u.prefs[k]; });
   } catch (e) {}
 }
-function saveUI(){ try { localStorage.setItem(UI_KEY, JSON.stringify({tab:UI.tab, calMode:UI.calMode, filter:UI.filter, prefs:PREFS})); } catch (e) {} }
+function saveUI(){ try { localStorage.setItem(UI_KEY, JSON.stringify({tab:UI.tab, calMode:UI.calMode, filter:UI.filter, prefs:PREFS, notesSub:UI.notesSub})); } catch (e) {} }
 
 /* ---------- Feiertage NRW & Schulferien ---------- */
 var holCache = {};
@@ -794,11 +833,11 @@ function writeErr(e){
 function put(col, obj){
   /* Verknüpfung zu Outlook/To Do beim Bearbeiten erhalten */
   var prev = S[col][obj.id];
-  if (prev) ['msId','msMod','msSync','msSkip','msReadOnly','colorAt'].forEach(function(k){ if (!(k in obj) && (k in prev)) obj[k] = prev[k]; });
+  if (prev) ['msId','msMod','msSync','msSkip','msReadOnly','msSeen','colorAt'].forEach(function(k){ if (!(k in obj) && (k in prev)) obj[k] = prev[k]; });
   obj.updated = Date.now();
   if (GONE_COLS[col]) delete S.gone[col + '/' + obj.id];
   S[col][obj.id] = obj;
-  msChanged();
+  msChanged(col);
   persist();
   render();
   if (db) {
@@ -811,14 +850,14 @@ function del(col, id){
   if (old && old.msId && MS_COLS[col]) { MSS.tomb.push({col:col, msId:old.msId, list:MSS.ids[MS_COLS[col]] || ''}); saveMS(); }
   if (GONE_COLS[col]) S.gone[col + '/' + id] = Date.now();
   delete S[col][id];
-  msChanged();
+  msChanged(col);
   persist();
   render();
   if (db) enqueue(col + '/' + id, function(){ return db.collection(col).doc(id).delete(); }).catch(writeErr);
 }
 function putConfig(){
   S.cfgUpdated = Date.now();
-  msChanged();
+  msChanged('cfg');
   persist();
   render();
   if (db) {
@@ -965,9 +1004,20 @@ function workFor(mid, ds){
   if (p && p[wd] && typeof p[wd] === 'object') return p[wd];
   return null;
 }
+function kids(){ return S.members.filter(function(m){ return !m.adult; }); }
+function kidSickBadges(ds){
+  var html = '';
+  kids().forEach(function(m){
+    if (UI.filter.length && UI.filter.indexOf(m.id) < 0) return;
+    var w = S.work[ds] && S.work[ds][m.id];
+    if (w && w.s === 'sick') html += '<span class="wbadge kid-sick">' + av(m) + WORK.sick.icon + ' Krank</span>';
+  });
+  return html;
+}
 function workBadges(ds){
   var list = adults();
-  if (!list.length) return '';
+  var ks = kidSickBadges(ds);
+  if (!list.length) return ks ? '<div class="work-strip" data-act="work-edit" data-date="' + ds + '">' + ks + '</div>' : '';
   var html = '', any = false;
   list.forEach(function(m){
     if (UI.filter.length && UI.filter.indexOf(m.id) < 0) return;
@@ -978,9 +1028,9 @@ function workBadges(ds){
     var t = (s && s !== 'off' && w.from) ? '<span class="wt">' + esc(w.from) + (w.to ? '–' + esc(w.to) : '') + '</span>' : '';
     html += '<span class="wbadge ' + s + '">' + av(m) + label + t + '</span>';
   });
-  if (!html) return '';
-  if (!any) html = '<span class="wbadge">\uD83D\uDCBC Arbeit eintragen</span>';
-  return '<div class="work-strip" data-act="work-edit" data-date="' + ds + '">' + html + '</div>';
+  if (!html && !ks) return '';
+  if (!any && html) html = '<span class="wbadge">\uD83D\uDCBC Arbeit eintragen</span>';
+  return '<div class="work-strip" data-act="work-edit" data-date="' + ds + '">' + html + ks + '</div>';
 }
 
 /* ---------- Rendering ---------- */
@@ -988,7 +1038,7 @@ function render(){
   var t = today();
   $('todayLine').textContent = narrow() ? DOW[t.getDay()] + ', ' + t.getDate() + '. ' + MON[t.getMonth()] + ' · KW ' + isoWeek(t) : fmtLong(t) + ' ' + t.getFullYear() + ' · KW ' + isoWeek(t);
   applyTheme();
-  var titles = {today:'Familienplaner', cal:'Kalender', shop:'Einkaufsliste', meal:'Essensplan', notes:'Notizen', bday:'Geburtstage'};
+  var titles = {today:'Familienplaner', cal:'Kalender', shop:'Einkaufsliste', meal:'Essensplan', notes:'Notizen & ToDo', bday:'Geburtstage'};
   if (!titles[UI.tab]) UI.tab = 'today';
   $('viewTitle').textContent = titles[UI.tab];
   ['today','cal','shop','meal','notes','bday'].forEach(function(k){
@@ -996,7 +1046,7 @@ function render(){
   });
   var tb = document.querySelectorAll('#tabs button');
   for (var i = 0; i < tb.length; i++) tb[i].className = tb[i].getAttribute('data-tab') === UI.tab ? 'on' : '';
-  $('fab').className = 'fab' + (UI.tab === 'meal' || UI.tab === 'shop' || UI.tab === 'bday' ? ' hidden' : '');
+  $('fab').className = 'fab' + (UI.tab === 'meal' || UI.tab === 'shop' || UI.tab === 'bday' || (UI.tab === 'notes' && UI.notesSub === 'todo') ? ' hidden' : '');
   var tc = $('themeColor'); if (tc) tc.setAttribute('content', isDark() ? '#0d1626' : '#edf3fa');
   if (UI.tab === 'today') renderToday();
   else if (UI.tab === 'cal') renderCal();
@@ -1006,6 +1056,11 @@ function render(){
   else renderNotes();
 }
 
+function kidsSickToday(ds){
+  return kids().filter(function(m){ var w = S.work[ds] && S.work[ds][m.id]; return w && w.s === 'sick'; }).map(function(m){
+    return '<div class="twork">' + av(m) + '<span>' + esc(m.name) + ': ' + WORK.sick.icon + ' Krank</span></div>';
+  }).join('');
+}
 function clockText(){ var n = new Date(); return pad(n.getHours()) + ':' + pad(n.getMinutes()); }
 function tcard(title, tab, body, wide){
   return '<div class="tcard' + (wide ? ' wide' : '') + '"><h3>' + title + (tab ? '<button class="go" data-act="tab" data-tab="' + tab + '">öffnen \u203A</button>' : '') + '</h3>' + body + '</div>';
@@ -1031,8 +1086,14 @@ function renderToday(){
       var tt = (s && s !== 'off' && w.from) ? '<span class="wt">' + esc(w.from) + (w.to ? '–' + esc(w.to) : '') + '</span>' : '';
       return '<div class="twork">' + av(m) + '<span>' + esc(m.name) + ': ' + txt + '</span>' + tt + '</div>';
     }).join('');
-    html += tcard('Wer arbeitet wo', null, '<div data-act="work-edit" data-date="' + ds + '">' + wl + '</div>');
-  }
+    html += tcard('Wer arbeitet wo', null, '<div data-act="work-edit" data-date="' + ds + '">' + wl + kidsSickToday(ds) + '</div>');
+  } else if (kidsSickToday(ds)) html += tcard('Krank', null, '<div data-act="work-edit" data-date="' + ds + '">' + kidsSickToday(ds) + '</div>');
+  var tdOpen = openTodos();
+  if (tdOpen.length) html += tcard('ToDo (' + tdOpen.length + ' offen)', 'todo', '<ul class="tlist">' + tdOpen.slice(0, 6).map(function(x){
+    var m = member(x.who), dl = dueLabel(x);
+    return '<li data-act="todo-edit" data-id="' + esc(x.id) + '"><span class="bullet" style="background:' + (m ? safeColor(m.color) : 'var(--accent)') + '"></span>' + esc(x.text) +
+      (dl ? '<span class="qtyl" style="margin-left:auto;' + (dl.cls === 'late' ? 'color:var(--hol);font-weight:600' : '') + '">' + dl.txt + '</span>' : '') + '</li>';
+  }).join('') + '</ul>' + (tdOpen.length > 6 ? '<div class="more">+ ' + (tdOpen.length - 6) + ' weitere</div>' : ''));
   var meal = S.meals[ds] || {};
   html += tcard('Essen heute', 'meal', Object.keys(SLOTS).map(function(sl){
     var s = meal[sl] || {};
@@ -1148,8 +1209,8 @@ function renderShop(){
   // Häufig gekauft (pro Gerät)
   var freq = loadFreq(), openTexts = {};
   open.forEach(function(x){ openTexts[str(x.text).toLowerCase()] = 1; });
-  var top = Object.keys(freq).filter(function(k){ return !openTexts[k.toLowerCase()]; }).sort(function(a, b){ return freq[b] - freq[a]; }).slice(0, 12);
-  $('shopFreq').innerHTML = top.map(function(k){ return '<button class="chip" data-act="freq-add" data-text="' + esc(k) + '">+ ' + esc(k) + '</button>'; }).join('');
+  var top = Object.keys(freq).filter(function(k){ return !openTexts[k.toLowerCase()] && freq[k] >= 2; }).sort(function(a, b){ return freq[b] - freq[a]; }).slice(0, 10);
+  $('shopFreq').innerHTML = top.length ? '<span class="flabel">Oft:</span>' + top.map(function(k){ return '<button class="chip" data-act="freq-add" data-text="' + esc(k) + '">+ ' + esc(k) + '</button>'; }).join('') : '';
 }
 function itemHtml(x){
   return '<div class="item' + (x.done ? ' done' : '') + '"><button class="check" data-act="shop-toggle" data-id="' + esc(x.id) + '" aria-label="Abhaken"></button>' +
@@ -1207,7 +1268,94 @@ function renderBirthdays(){
   $('bdayBody').innerHTML = html;
 }
 
+/* ---------- ToDo ---------- */
+function openTodos(){
+  return values(S.todos).filter(function(x){ return x && !x.done && x.text; }).sort(function(a, b){
+    var ad = a.due || '9999', bd = b.due || '9999';
+    if (ad !== bd) return ad < bd ? -1 : 1;
+    return (a.created || 0) - (b.created || 0);
+  });
+}
+function dueLabel(x){
+  if (!x.due) return null;
+  var n = dayDiff(ymd(today()), x.due), d = parse(x.due);
+  if (n < 0) return {cls:'late', txt:'überfällig (' + fmtShort(d) + ')'};
+  if (n === 0) return {cls:'today', txt:'heute'};
+  if (n === 1) return {cls:'', txt:'morgen'};
+  return {cls:'', txt:'bis ' + DOW[d.getDay()] + ' ' + fmtShort(d)};
+}
+function todoHtml(x){
+  var m = member(x.who), dl = dueLabel(x);
+  return '<div class="item todo' + (x.done ? ' done' : '') + '"><button class="check" data-act="todo-toggle" data-id="' + esc(x.id) + '" aria-label="Erledigt"></button>' +
+    '<div class="item-text" data-act="todo-edit" data-id="' + esc(x.id) + '">' + esc(x.text) +
+    (dl && !x.done ? '<span class="tmeta ' + dl.cls + '">' + dl.txt + '</span>' : '') + '</div>' +
+    (m ? av(m) : '') +
+    '<button class="edit" data-act="todo-edit" data-id="' + esc(x.id) + '" aria-label="Bearbeiten">\u270E</button>' +
+    '<button class="del" data-act="todo-del" data-id="' + esc(x.id) + '" aria-label="Löschen">\u00D7</button></div>';
+}
+function fillWhoSelect(sel){
+  if (document.activeElement === sel) return;
+  var opts = '<option value="">\uD83D\uDC6A Alle</option>' + S.members.map(function(m){ return '<option value="' + esc(m.id) + '">' + esc(m.name) + '</option>'; }).join('');
+  if (sel.getAttribute('data-opts') === opts) return;
+  var v = sel.value; sel.innerHTML = opts; sel.setAttribute('data-opts', opts); sel.value = v || '';
+}
+function renderTodos(){
+  fillWhoSelect($('todoWho'));
+  var open = openTodos();
+  var done = values(S.todos).filter(function(x){ return x && x.done; }).sort(function(a, b){ return (b.doneAt || 0) - (a.doneAt || 0); });
+  var html = '';
+  if (!open.length && !done.length) html = '<div class="empty-state">Noch keine Aufgaben.<br>Oben eintippen – z. B. „Elternbrief unterschreiben“ oder „Winterreifen-Termin machen“.</div>';
+  open.forEach(function(x){ html += todoHtml(x); });
+  if (done.length) {
+    html += '<div class="sec-title">Erledigt (' + done.length + ')</div>';
+    done.slice(0, 30).forEach(function(x){ html += todoHtml(x); });
+    html += '<div class="actions"><button class="btn danger" data-act="todo-clear">Erledigte entfernen</button></div>';
+  }
+  $('todoList').innerHTML = html;
+}
+function addTodo(text, who){
+  text = String(text || '').trim();
+  if (!text) return false;
+  put('todos', {id:uid('t'), text:text, who:who || '', due:'', done:false, created:Date.now()});
+  return true;
+}
+function openTodo(id){
+  var x = S.todos[id];
+  if (!x) return;
+  var chips = '<button type="button" class="chip plain' + (x.who ? '' : ' on') + '" data-act="m-who" data-id="">\uD83D\uDC6A Alle</button>' + S.members.map(function(m){
+    return '<button type="button" class="chip' + (x.who === m.id ? ' on' : '') + '" data-act="m-who" data-id="' + esc(m.id) + '">' + av(m) + esc(m.name) + '</button>';
+  }).join('');
+  var html = '<h2>Aufgabe bearbeiten</h2>' +
+    field('Was?', '<input class="inp" id="f-ttext" type="text" value="' + esc(x.text) + '">') +
+    field('Für wen?', '<div class="chips" id="f-twho">' + chips + '</div>') +
+    '<div class="row2">' + field('Fällig am', '<input class="inp" id="f-tdue" type="date" value="' + esc(x.due || '') + '">') + '<div class="field"></div></div>' +
+    '<div class="actions"><button class="btn" data-act="m-nodue">Ohne Datum</button><span class="grow"></span><button class="btn" data-act="m-cancel">Abbrechen</button><button class="btn primary" data-act="m-save">Speichern</button></div>';
+  openModal(html, {
+    'm-who': function(el){ var b = document.querySelectorAll('#f-twho .chip'); for (var i = 0; i < b.length; i++) b[i].className = b[i].className.replace(' on', ''); el.className += ' on'; },
+    'm-nodue': function(){ $('f-tdue').value = ''; },
+    'm-cancel': closeModal,
+    'm-save': function(){
+      var text = $('f-ttext').value.trim();
+      if (!text) { toast('Bitte eine Aufgabe eintragen.'); return; }
+      var on = document.querySelector('#f-twho .chip.on');
+      var o = clone(x); o.text = text; o.who = on ? on.getAttribute('data-id') : ''; o.due = $('f-tdue').value || '';
+      put('todos', o);
+      closeModal();
+    }
+  });
+}
+
 function renderNotes(){
+  var isTodo = UI.notesSub === 'todo', openN = openTodos().length;
+  $('segNotes').className = isTodo ? '' : 'on';
+  $('segTodo').className = isTodo ? 'on' : '';
+  $('segTodo').innerHTML = '\u2705 ToDo' + (openN ? '<span class="cnt">' + openN + '</span>' : '');
+  $('notesPane').style.display = isTodo ? 'none' : '';
+  $('todoPane').style.display = isTodo ? '' : 'none';
+  if (isTodo) { renderTodos(); return; }
+  renderNotesList();
+}
+function renderNotesList(){
   var list = values(S.notes).sort(function(a, b){
     if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
     return (b.updated || 0) - (a.updated || 0);
@@ -1333,21 +1481,28 @@ function readWork(prefix){
   return o;
 }
 function openWork(ds){
-  var list = adults();
+  var list = adults(), kl = kids();
   var d = parse(ds), wd = d.getDay();
-  if (!list.length) { toast('In den Einstellungen Erwachsene festlegen.'); return; }
-  var html = '<h2>Arbeit · ' + fmtLong(d) + '</h2>' +
+  if (!list.length && !kl.length) { toast('In den Einstellungen die Familie festlegen.'); return; }
+  var html = '<h2>Arbeit &amp; Krank · ' + fmtLong(d) + '</h2>' +
     '<div class="hint" style="margin:0 0 12px">Nur in dieser App – wird nicht mit dem Kalender synchronisiert.</div>';
   list.forEach(function(m, i){
     html += '<div class="wrow"><div class="mem-top">' + av(m) + esc(m.name) + '</div>' + workEditor('w' + i, workFor(m.id, ds)) + '</div>';
   });
-  html += '<label class="check-row"><input type="checkbox" id="w-default"> Als Regel für jeden ' + DOW_LONG[wd] + ' speichern</label>' +
+  if (kl.length) html += '<h4>Kinder</h4>';
+  kl.forEach(function(m, i){
+    var w = S.work[ds] && S.work[ds][m.id], sick = w && w.s === 'sick';
+    html += '<div class="wrow kid"><div class="mem-top">' + av(m) + esc(m.name) + '</div><div class="wseg" id="k' + i + '-seg">' +
+      '<button type="button" class="' + (sick ? '' : 'on') + '" data-act="m-wseg" data-v="">\uD83D\uDE42 Gesund</button>' +
+      '<button type="button" class="' + (sick ? 'on' : '') + '" data-act="m-wseg" data-v="sick">' + WORK.sick.icon + ' Krank</button></div></div>';
+  });
+  html += (list.length ? '<label class="check-row"><input type="checkbox" id="w-default"> Arbeit als Regel für jeden ' + DOW_LONG[wd] + ' speichern</label>' : '<input type="checkbox" id="w-default" style="display:none">') +
     '<div class="actions"><button class="btn" data-act="m-reset">Tag auf Regel zurücksetzen</button><span class="grow"></span><button class="btn" data-act="m-cancel">Abbrechen</button><button class="btn primary" data-act="m-save">Speichern</button></div>';
   function syncTimes(){
     list.forEach(function(m, i){
       var on = document.querySelector('#w' + i + '-seg button.on');
       var v = on ? on.getAttribute('data-v') : '';
-      $('w' + i + '-times').style.display = (v === 'office' || v === 'home') ? '' : 'none';
+      var tm = $('w' + i + '-times'); if (tm) tm.style.display = (v === 'office' || v === 'home') ? '' : 'none';
     });
   }
   openModal(html, {
@@ -1374,9 +1529,14 @@ function openWork(ds){
           day[m.id] = {s:''};
         }
       });
+      var kidDay = {id:ds, date:ds}, anyKid = false;
+      kl.forEach(function(m, i){
+        var on = document.querySelector('#k' + i + '-seg button.on');
+        if (on && on.getAttribute('data-v') === 'sick') { day[m.id] = kidDay[m.id] = {s:'sick'}; anyKid = true; }
+      });
       if (asDefault) {
-        putConfig();
-        if (S.work[ds]) del('work', ds);
+        if (list.length) putConfig();
+        if (anyKid) put('work', kidDay); else if (S.work[ds]) del('work', ds);
         toast('Regel für ' + DOW_LONG[wd] + ' gespeichert');
       } else {
         put('work', day);
@@ -1559,7 +1719,7 @@ function settingsHtml(page){
   } else if (page === 'export') {
     var ad = adults(), t = today();
     html = backBtn() + '<h2>Export Homeoffice &amp; Krank</h2>' +
-      field('Person', '<select class="inp" id="x-who">' + ad.map(function(m){ return '<option value="' + esc(m.id) + '">' + esc(m.name) + '</option>'; }).join('') + '<option value="*">Alle Erwachsenen</option></select>') +
+      field('Person', '<select class="inp" id="x-who">' + S.members.map(function(m){ return '<option value="' + esc(m.id) + '">' + esc(m.name) + (m.adult ? '' : ' (Kind)') + '</option>'; }).join('') + '<option value="*">Alle Erwachsenen</option><option value="#">Alle Kinder (nur Krank)</option></select>') +
       '<div class="row2">' + field('Von', '<input class="inp" type="date" id="x-from" value="' + t.getFullYear() + '-01-01">') + field('Bis', '<input class="inp" type="date" id="x-to" value="' + ymd(t) + '">') + '</div>' +
       '<label class="check-row"><input type="checkbox" id="x-home" checked> Homeoffice</label>' +
       '<label class="check-row"><input type="checkbox" id="x-sick" checked> Krank</label>' +
@@ -1663,7 +1823,7 @@ function openSettings(page){
       putConfig(); toast('Gespeichert'); openSettings('trash');
     },
     'm-exp-run': function(){
-      var who = $('x-who').value, mids = who === '*' ? adults().map(function(m){ return m.id; }) : [who];
+      var who = $('x-who').value, mids = who === '*' ? adults().map(function(m){ return m.id; }) : (who === '#' ? kids().map(function(m){ return m.id; }) : [who]);
       var kinds = []; if ($('x-home').checked) kinds.push('home'); if ($('x-sick').checked) kinds.push('sick');
       var from = $('x-from').value, to = $('x-to').value;
       var rows = workExport(mids, from, to, kinds, $('x-pattern').checked);
@@ -1671,11 +1831,11 @@ function openSettings(page){
       var cnt = {};
       rows.forEach(function(r){ var key = r.mid + '|' + r.s; cnt[key] = (cnt[key] || 0) + 1; });
       var sum = mids.map(function(id){
-        var m = member(id), parts = kinds.map(function(k){ return WORK[k].label + ': ' + (cnt[id + '|' + k] || 0) + ' Tage'; });
+        var m = member(id), parts = kinds.filter(function(k){ return (m && m.adult) || k === 'sick'; }).map(function(k){ return WORK[k].label + ': ' + (cnt[id + '|' + k] || 0) + ' Tage'; });
         return '<b>' + esc(m ? m.name : id) + '</b> – ' + parts.join(' · ');
       }).join('<br>');
       var lines = ['Homeoffice- und Krankheitstage ' + fmtD(parse(from)) + ' bis ' + fmtD(parse(to)) + ' – ' + names.join(', ')];
-      mids.forEach(function(id){ var m = member(id); lines.push((m ? m.name : id) + ': ' + kinds.map(function(k){ return WORK[k].label + ' ' + (cnt[id + '|' + k] || 0) + ' Tage'; }).join(', ')); });
+      mids.forEach(function(id){ var m = member(id); lines.push((m ? m.name : id) + ': ' + kinds.filter(function(k){ return (m && m.adult) || k === 'sick'; }).map(function(k){ return WORK[k].label + ' ' + (cnt[id + '|' + k] || 0) + ' Tage'; }).join(', ')); });
       lines.push('');
       var csv = ['Datum;Wochentag;Person;Status;Von;Bis;Quelle'];
       rows.forEach(function(r){
@@ -1765,15 +1925,18 @@ var MS_KEY = 'familienplaner-ms';
 var MS_SCOPES = 'openid offline_access User.Read Calendars.ReadWrite Tasks.ReadWrite Files.ReadWrite.AppFolder';
 var GRAPH = 'https://graph.microsoft.com/v1.0';
 var MS_TZ = 'W. Europe Standard Time';
-var MS_COLS = {events:'cal', shopping:'shop', notes:'notes'};
-var MS_NAMEKEYS = {cal:'events', meal:'meals', shop:'shopping', notes:'notes'};
-var MS_DEFAULT_NAMES = {cal:'Familienplaner', meal:'Essensplan', shop:'Einkauf', notes:'Notizen'};
+var MS_COLS = {events:'cal', shopping:'shop', notes:'notes', todos:'todo'};
+var MS_NAMEKEYS = {cal:'events', meal:'meals', shop:'shopping', notes:'notes', todo:'todos'};
+var MS_DEFAULT_NAMES = {cal:'Familienplaner', meal:'Essensplan', shop:'Einkauf', notes:'Notizen', todo:'Familien-ToDo'};
+/* Listen, die schnell zwischen Geräten abgeglichen werden */
+var QUICK = {shopping:1, todos:1};
 var WD = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
-var MS = {active:false, busy:false, again:false, timer:null, lastError:'', cfgError:''};
+var MS = {active:false, busy:false, again:false, needFull:false, lastFull:0, timer:null, lastError:'', cfgError:''};
 var MSS = (function(){
   var d = {clientId:'', tenant:'', tok:null, ever:false, ids:{}, names:clone(MS_DEFAULT_NAMES), tomb:[], last:0, silentTried:0};
   try { var x = JSON.parse(localStorage.getItem(MS_KEY) || 'null'); if (x && typeof x === 'object') Object.keys(x).forEach(function(k){ d[k] = x[k]; }); } catch (e) {}
   if (!d.names || typeof d.names !== 'object') d.names = clone(MS_DEFAULT_NAMES);
+  Object.keys(MS_DEFAULT_NAMES).forEach(function(k){ if (!d.names[k]) d.names[k] = MS_DEFAULT_NAMES[k]; });
   if (!Array.isArray(d.tomb)) d.tomb = [];
   if (!d.ids || typeof d.ids !== 'object') d.ids = {};
   d.tomb = d.tomb.filter(function(t){ return t.col !== 'meals'; });
@@ -1789,7 +1952,7 @@ function qs(o){ return Object.keys(o).map(function(k){ return encodeURIComponent
 function parseQuery(s){ var o = {}; String(s || '').replace(/^\?/, '').split('&').forEach(function(p){ if (!p) return; var i = p.indexOf('='); var k = decodeURIComponent((i < 0 ? p : p.slice(0, i)).replace(/\+/g, ' ')); o[k] = i < 0 ? '' : decodeURIComponent(p.slice(i + 1).replace(/\+/g, ' ')); }); return o; }
 function b64url(bytes){ var s = ''; for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 function randStr(n){ var a = new Uint8Array(n); crypto.getRandomValues(a); return b64url(a); }
-function stripMs(col){ values(S[col] || {}).forEach(function(l){ delete l.msId; delete l.msSync; delete l.msMod; delete l.msSkip; delete l.msReadOnly; }); }
+function stripMs(col){ values(S[col] || {}).forEach(function(l){ delete l.msId; delete l.msSync; delete l.msMod; delete l.msSkip; delete l.msReadOnly; delete l.msSeen; }); }
 
 /* Netzwerk-Helfer: fetch, wenn vorhanden, sonst XMLHttpRequest (iOS 9) */
 function http(url, opt){
@@ -1846,6 +2009,7 @@ function msLogin(silent){
   try { localStorage.setItem('familienplaner-pkce', JSON.stringify({v:verifier, s:state})); } catch (e) {}
   var q = {client_id:msClientId(), response_type:'code', redirect_uri:msRedirect(), response_mode:'query', scope:MS_SCOPES, state:state, code_challenge:b64url(sha256(verifier)), code_challenge_method:'S256'};
   if (silent) q.prompt = 'none';
+  persistNow();
   location.href = msAuthBase() + 'authorize?' + qs(q);
 }
 function msLogout(){
@@ -1916,7 +2080,7 @@ function enc(id){ return encodeURIComponent(id); }
 
 function msEnsure(){
   var ids = MSS.ids, n = MSS.names;
-  if (ids.cal && ids.meal && ids.shop && ids.notes) return Promise.resolve();
+  if (ids.cal && ids.meal && ids.shop && ids.notes && ids.todo) return Promise.resolve();
   return gall('/me/calendars?$select=id,name&$top=100').then(function(cals){
     function cal(name){
       for (var i = 0; i < cals.length; i++) if (String(cals[i].name || '').toLowerCase() === name.toLowerCase()) return Promise.resolve(cals[i].id);
@@ -1928,7 +2092,7 @@ function msEnsure(){
       for (var i = 0; i < lists.length; i++) if (String(lists[i].displayName || '').toLowerCase() === name.toLowerCase()) return Promise.resolve(lists[i].id);
       return gx('POST', '/me/todo/lists', {displayName:name}).then(function(c){ lists.push(c); return c.id; });
     }
-    return list(n.shop).then(function(id){ ids.shop = id; return list(n.notes); }).then(function(id){ ids.notes = id; saveMS(); });
+    return list(n.shop).then(function(id){ ids.shop = id; return list(n.notes); }).then(function(id){ ids.notes = id; return list(n.todo); }).then(function(id){ ids.todo = id; saveMS(); });
   });
 }
 
@@ -1945,20 +2109,25 @@ function syncCol(o){
         seen[r.id] = 1;
         var l = byMs[r.id], mod = r.lastModifiedDateTime;
         if (!l) {
-          var nw = o.from(r, null); nw.id = uid(o.prefix); nw.msId = r.id; nw.msMod = mod; nw.updated = nw.msSync = now;
+          var nw = o.from(r, null); nw.id = uid(o.prefix); nw.msId = r.id; nw.msMod = mod; nw.updated = nw.msSync = nw.msSeen = now;
           if (o.forcePush && o.forcePush(r)) nw.msSync = now - 1;
           S[o.col][nw.id] = nw; changed = true; return;
         }
+        l.msSeen = now;
         if (mod === l.msMod) return;
+        /* Microsoft liefert gelegentlich einen älteren Stand aus – den nie übernehmen */
+        if (l.msMod && isoMs(mod) <= isoMs(l.msMod)) return;
         if ((l.updated || 0) > (l.msSync || 0) && l.updated > isoMs(mod)) return;
-        var u = o.from(r, l); u.id = l.id; u.msId = r.id; u.msMod = mod; u.updated = u.msSync = now;
+        var u = o.from(r, l); u.id = l.id; u.msId = r.id; u.msMod = mod; u.updated = u.msSync = u.msSeen = now;
         if (o.forcePush && o.forcePush(r)) u.msSync = now - 1;
         S[o.col][l.id] = u; changed = true;
       });
       values(S[o.col]).forEach(function(l){
         if (!l.msId || seen[l.msId]) return;
-        if ((l.updated || 0) > (l.msSync || 0)) { delete l.msId; }
-        else { delete S[o.col][l.id]; changed = true; }
+        if ((l.updated || 0) > (l.msSync || 0)) { delete l.msId; return; }
+        /* Gerade erst angelegt und noch nicht in der Liste von Microsoft? Behalten statt löschen. */
+        if (!l.msSeen && now - (l.msSync || 0) < 10 * 60000) return;
+        delete S[o.col][l.id]; changed = true;
       });
     }
     var tombs = MSS.tomb.filter(function(t){ return t.col === o.col; });
@@ -1971,7 +2140,7 @@ function syncCol(o){
         var cur = S[o.col][l.id];
         if (!cur) return;
         if (r && r.id) cur.msId = r.id;
-        if (r && r.lastModifiedDateTime) cur.msMod = r.lastModifiedDateTime;
+        if (r && r.lastModifiedDateTime && (!cur.msMod || isoMs(r.lastModifiedDateTime) >= isoMs(cur.msMod))) cur.msMod = r.lastModifiedDateTime;
         if (o.after) o.after(cur, l);
         cur.msSync = stamp; changed = true;
       }, function(e){
@@ -2119,6 +2288,32 @@ var SYNC_SHOP = {
   update: function(l){ return gx('PATCH', taskPath(MSS.ids.shop, l.msId), {title:l.text + (l.qty ? ' (' + l.qty + ')' : ''), status: l.done ? 'completed' : 'notStarted'}); },
   remove: function(t){ return gx('DELETE', taskPath(t.list || MSS.ids.shop, t.msId)); }
 };
+/* Familien-ToDo <-> To Do */
+function todoBody(l, patch){
+  var m = member(l.who), b = {title:l.text || 'Aufgabe', status: l.done ? 'completed' : 'notStarted', categories: m ? [m.name] : []};
+  if (l.due) b.dueDateTime = {dateTime:l.due + 'T00:00:00', timeZone:'UTC'};
+  else if (patch) b.dueDateTime = null;
+  return b;
+}
+var SYNC_TODO = {
+  col:'todos', prefix:'t',
+  list: function(){ return gall(taskPath(MSS.ids.todo) + '?$top=100'); },
+  from: function(r, l){
+    var cats = (r.categories || []).map(function(x){ return String(x).toLowerCase(); }), who = '';
+    S.members.forEach(function(m){ if (!who && cats.indexOf(String(m.name).toLowerCase()) >= 0) who = m.id; });
+    var due = '';
+    if (r.dueDateTime && r.dueDateTime.dateTime) {
+      var dt = String(r.dueDateTime.dateTime); due = dt.substr(0, 10);
+      if (dt.substr(11, 2) >= '12') due = ymd(addDays(parse(due), 1));
+    }
+    var done = r.status === 'completed';
+    return {text:String(r.title || '').trim(), who:who, due:due, done:done,
+      created: l ? l.created : (isoMs(r.createdDateTime) || Date.now()), doneAt: done ? ((l && l.doneAt) || Date.now()) : 0};
+  },
+  create: function(l){ return gx('POST', taskPath(MSS.ids.todo), todoBody(l, false)); },
+  update: function(l){ return gx('PATCH', taskPath(MSS.ids.todo, l.msId), todoBody(l, true)); },
+  remove: function(t){ return gx('DELETE', taskPath(t.list || MSS.ids.todo, t.msId)); }
+};
 /* Notizen <-> To Do */
 var SYNC_NOTES = {
   col:'notes', prefix:'n',
@@ -2230,7 +2425,13 @@ function msInit(){
   MS.active = true;
   msSync();
 }
-function msChanged(){ if (MS.active) { clearTimeout(MS.timer); MS.timer = setTimeout(msSync, 4000); } }
+function msChanged(col){
+  if (!MS.active) return;
+  if (!QUICK[col]) MS.needFull = true;
+  setSync('ms-busy');
+  clearTimeout(MS.timer);
+  MS.timer = setTimeout(function(){ MS.timer = null; msSync(false, !MS.needFull); }, MS.needFull ? 2000 : 600);
+}
 function msAuthProblem(){
   MS.active = false;
   var ae = document.activeElement, typing = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA');
@@ -2241,10 +2442,12 @@ function msAuthProblem(){
     setSync('ms-login');
   }
 }
-function msSync(manual){
+function msSync(manual, quick){
   if (!MS.active) return;
-  if (MS.busy) { MS.again = true; return; }
+  if (MS.busy) { MS.again = true; if (!quick) MS.needFull = true; return; }
   MS.busy = true; setSync('ms-busy');
+  if (!quick) { MS.needFull = false; MS.lastFull = Date.now(); }
+  if (quick) return msSyncQuick();
   var changed = false;
   function mark(c){ if (c) changed = true; }
   function step(name, fn){ return function(){ return fn().then(mark, function(e){ if (e && !e.auth) e.step = name; throw e; }); }; }
@@ -2253,6 +2456,7 @@ function msSync(manual){
     .then(step('Termine', function(){ return syncCol(SYNC_EVENTS); }))
     .then(step('Einkaufsliste', function(){ return syncCol(SYNC_SHOP); }))
     .then(step('Notizen', function(){ return syncCol(SYNC_NOTES); }))
+    .then(step('ToDo', function(){ return syncCol(SYNC_TODO); }))
     .then(function(){
       /* Familien-Datei im OneDrive: ein Fehler hier stoppt den übrigen Abgleich nicht */
       return syncCfg().then(function(c){ mark(c); MS.cfgError = ''; }, function(e){
@@ -2269,17 +2473,50 @@ function msSync(manual){
         setSync('ms-error');
         if (manual) toast('Abgleich fehlgeschlagen: ' + MS.lastError);
       })
-    .then(function(){
-      MS.busy = false;
-      persist();
-      if (changed) render();
-      if (MS.again) { MS.again = false; msChanged(); }
-    });
+    .then(function(){ msDone(changed); });
 }
-setInterval(function(){ if (MS.active && document.visibilityState !== 'hidden') msSync(); }, 60000);
+function msDone(changed){
+  MS.busy = false;
+  persist();
+  if (changed) render();
+  if (MS.again) { MS.again = false; clearTimeout(MS.timer); MS.timer = setTimeout(function(){ MS.timer = null; msSync(false, !MS.needFull); }, 300); }
+}
+/* Schneller Abgleich nur für Einkauf & ToDo (wenige Sekunden) */
+function msSyncQuick(){
+  var changed = false;
+  function mark(c){ if (c) changed = true; }
+  function step(name, fn){ return function(){ return fn().then(mark, function(e){ if (e && !e.auth) e.step = name; throw e; }); }; }
+  Promise.resolve()
+    .then(step('Kalender/Listen suchen', msEnsure))
+    .then(step('Einkaufsliste', function(){ return syncCol(SYNC_SHOP); }))
+    .then(step('ToDo', function(){ return syncCol(SYNC_TODO); }))
+    .then(function(){ MSS.last = Date.now(); MS.lastError = ''; saveMS(); setSync('ms-ok'); },
+      function(e){
+        if (e && e.auth) { msAuthProblem(); return; }
+        MS.lastError = (e && e.step ? e.step + ': ' : '') + ((e && e.msg) || 'Verbindung fehlgeschlagen');
+        if (e && e.status === 404) { MSS.ids = {}; saveMS(); }
+        setSync('ms-error');
+      })
+    .then(function(){ msDone(changed); });
+}
+/* Offen: Einkaufsliste alle 5 s, ToDo/Heute alle 10 s, alles andere jede Minute */
+var msTick = 0;
+setInterval(function(){
+  msTick++;
+  if (!MS.active || document.visibilityState === 'hidden' || MS.busy || MS.timer) return;
+  if (Date.now() - (MS.lastFull || 0) > 60000) msSync(false, false);
+  else if (UI.tab === 'shop' || ((UI.tab === 'today' || (UI.tab === 'notes' && UI.notesSub === 'todo')) && msTick % 2 === 0)) msSync(false, true);
+}, 5000);
 document.addEventListener('visibilitychange', function(){
-  if (document.visibilityState === 'visible' && MS.active && Date.now() - (MSS.last || 0) > 20000) msSync();
+  if (document.visibilityState === 'hidden') {
+    persistNow();
+    /* Beim Wegwechseln ausstehende Änderungen sofort senden */
+    if (MS.timer) { clearTimeout(MS.timer); MS.timer = null; msSync(false, !MS.needFull); }
+    return;
+  }
+  if (MS.active && Date.now() - (MSS.last || 0) > 5000) msSync(false, Date.now() - (MS.lastFull || 0) < 60000);
 });
+window.addEventListener('pagehide', persistNow);
 function msSettingsHtml(){
   if (db) return '<h4>Microsoft-Sync</h4><div class="infobox">Der Abgleich mit Outlook und Microsoft To Do funktioniert nur, wenn die App auf einer eigenen Webadresse läuft (siehe Einrichtungsanleitung). Innerhalb von claude.ai sind Verbindungen zu Microsoft gesperrt.</div>';
   if (!msPossible()) return '<h4>Microsoft-Sync</h4><div class="infobox">Der Abgleich braucht eine sichere https-Adresse.</div>';
@@ -2294,6 +2531,7 @@ function msSettingsHtml(){
     '<div class="hint">Umleitungs-URI für die App-Registrierung (Typ „Single-Page-Anwendung“): <b>' + esc(msRedirect()) + '</b></div>' +
     '<div class="row2">' + field('Outlook-Kalender Termine', '<input class="inp" id="ms-n-cal" type="text" value="' + esc(n.cal) + '">') + field('Outlook-Kalender Essen', '<input class="inp" id="ms-n-meal" type="text" value="' + esc(n.meal) + '">') + '</div>' +
     '<div class="row2">' + field('To-Do-Liste Einkauf', '<input class="inp" id="ms-n-shop" type="text" value="' + esc(n.shop) + '">') + field('To-Do-Liste Notizen', '<input class="inp" id="ms-n-notes" type="text" value="' + esc(n.notes) + '">') + '</div>' +
+    '<div class="row2">' + field('To-Do-Liste Familien-ToDo', '<input class="inp" id="ms-n-todo" type="text" value="' + esc(n.todo) + '">') + '<div class="field"></div></div>' +
     '<div class="hint">Gibt es Kalender oder Listen mit diesen Namen schon, werden sie verwendet – sonst legt die App sie an.</div>' +
     '<div class="actions">' + (MSS.tok ? '<button class="btn danger" data-act="m-mslogout">Abmelden</button><button class="btn" data-act="m-mssync">Jetzt abgleichen</button>' : '') +
     '<span class="grow"></span><button class="btn primary" data-act="m-mslogin">' + (MSS.tok ? 'Speichern' : 'Speichern &amp; anmelden') + '</button></div>';
@@ -2308,7 +2546,10 @@ document.addEventListener('click', function(e){
   if (modalHandlers && act.indexOf('m-') === 0) { if (modalHandlers[act]) { e.preventDefault(); modalHandlers[act](el); } return; }
   var ds = el.getAttribute('data-date');
   switch (act) {
-    case 'tab': UI.tab = el.getAttribute('data-tab'); saveUI(); render(); $('main').scrollTop = 0; break;
+    case 'tab':
+      UI.tab = el.getAttribute('data-tab');
+      if (UI.tab === 'todo') { UI.tab = 'notes'; UI.notesSub = 'todo'; }
+      saveUI(); render(); $('main').scrollTop = 0; break;
     case 'settings': openSettings(el.id === 'sync' ? 'sync' : 'main'); break;
     case 'bday-edit': openSettings('bday'); break;
     case 'fab':
@@ -2344,7 +2585,22 @@ document.addEventListener('click', function(e){
     case 'meal-today': UI.mealRef = today(); render(); break;
     case 'meal-edit': openMeal(ds, el.getAttribute('data-slot')); break;
     case 'note-edit': openNote(el.getAttribute('data-id')); break;
+    case 'notes-sub': UI.notesSub = el.getAttribute('data-sub'); saveUI(); render(); break;
+    case 'todo-toggle':
+      var td = S.todos[el.getAttribute('data-id')];
+      if (td) { var t2 = clone(td); t2.done = !t2.done; t2.doneAt = Date.now(); put('todos', t2); }
+      break;
+    case 'todo-edit':
+      if (UI.tab !== 'notes') { UI.tab = 'notes'; UI.notesSub = 'todo'; saveUI(); render(); }
+      openTodo(el.getAttribute('data-id')); break;
+    case 'todo-del': del('todos', el.getAttribute('data-id')); break;
+    case 'todo-clear': values(S.todos).forEach(function(x){ if (x.done) del('todos', x.id); }); toast('Erledigte entfernt'); break;
   }
+});
+$('todoForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  if (addTodo($('todoInput').value, $('todoWho').value)) $('todoInput').value = '';
+  $('todoInput').focus();
 });
 $('shopForm').addEventListener('submit', function(e){
   e.preventDefault();
