@@ -192,6 +192,7 @@ select.inp{background:var(--input) url("data:image/svg+xml;utf8,<svg xmlns='http
 #toast{position:fixed;left:50%;bottom:104px;-webkit-transform:translateX(-50%);transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:12px;font-size:16px;z-index:70;opacity:0;-webkit-transition:opacity .25s;transition:opacity .25s;pointer-events:none;max-width:90%;text-align:center}
 #toast.show{opacity:1}
 main{overflow-x:hidden}
+.upd{display:block;width:100%;margin:8px 0 2px;border:0;border-radius:12px;background:var(--heart);color:#fff;font-size:16px;font-weight:600;padding:12px 14px;min-height:46px;text-align:center}
 /* Notizen & ToDo */
 .subseg button{min-width:120px}
 .subseg .cnt{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:var(--heart);color:#fff;font-size:12px;line-height:20px;font-weight:700}
@@ -432,6 +433,7 @@ body.dark .mlabel.fer{color:#d8bb62}
       <span id="sync" class="sync" data-act="settings">Verbinde …</span>
       <button class="icon-btn" data-act="settings" aria-label="Einstellungen">&#9881;</button>
     </div>
+    <button id="updBar" class="upd" data-act="update" style="display:none">✨ Neue Version verfügbar – tippen zum Aktualisieren</button>
   </header>
 
   <main id="main">
@@ -512,6 +514,8 @@ body.dark .mlabel.fer{color:#d8bb62}
 'use strict';
 
 /* ---------- Konstanten ---------- */
+/* Bei jeder neuen Version erhöhen – die App erkennt daran Updates auf GitHub */
+var APP_VERSION = '2026-12-14.3';
 var STORE_KEY = 'familienplaner-v1';
 var FREQ_KEY = 'familienplaner-freq';
 var UI_KEY = 'familienplaner-ui';
@@ -2585,6 +2589,7 @@ document.addEventListener('click', function(e){
     case 'meal-today': UI.mealRef = today(); render(); break;
     case 'meal-edit': openMeal(ds, el.getAttribute('data-slot')); break;
     case 'note-edit': openNote(el.getAttribute('data-id')); break;
+    case 'update': applyUpdate(); break;
     case 'notes-sub': UI.notesSub = el.getAttribute('data-sub'); saveUI(); render(); break;
     case 'todo-toggle':
       var td = S.todos[el.getAttribute('data-id')];
@@ -2606,6 +2611,46 @@ $('shopForm').addEventListener('submit', function(e){
   e.preventDefault();
   if (addShop($('shopInput').value, $('shopQty').value)) { $('shopInput').value = ''; $('shopQty').value = ''; }
   $('shopInput').focus();
+});
+
+/* ---------- Update-Prüfung (nur bei eigener Webadresse, z. B. GitHub Pages) ---------- */
+var UPD = {found:'', lastCheck:0, shownAt:0, applying:false};
+function selfUrl(){ return location.origin + location.pathname; }
+function updPossible(){ return !db && location.protocol === 'https:' && !!window.fetch; }
+function checkUpdate(){
+  if (!updPossible() || UPD.applying) return;
+  UPD.lastCheck = Date.now();
+  fetch(selfUrl() + '?nocache=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
+    var m = String(t).match(/var APP_VERSION = '([^']+)'/);
+    if (m && m[1] !== APP_VERSION) {
+      if (!UPD.found) UPD.shownAt = Date.now();
+      UPD.found = m[1];
+      $('updBar').style.display = '';
+    }
+  }, function(){});
+}
+function applyUpdate(){
+  if (UPD.applying) return;
+  UPD.applying = true;
+  $('updBar').textContent = 'Wird aktualisiert …';
+  persistNow();
+  /* Zwischenspeicher des Browsers für die Startseite gezielt erneuern, dann neu laden */
+  var urls = [selfUrl(), selfUrl() + (/\/$/.test(location.pathname) ? 'index.html' : '')];
+  Promise.all(urls.map(function(u){ return fetch(u, {cache:'reload'}).catch(function(){}); }))
+    .then(function(){ location.reload(); }, function(){ location.reload(); });
+}
+setTimeout(checkUpdate, 4000);
+setInterval(function(){
+  if (document.visibilityState === 'hidden') return;
+  if (Date.now() - UPD.lastCheck > 3600000) checkUpdate();
+  /* Wand-Tablet: nach 5 Minuten ohne Bedienung selbst aktualisieren */
+  var ae = document.activeElement, typing = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT');
+  if (UPD.found && Date.now() - UPD.shownAt > 300000 && Date.now() - UPD.lastTouch > 300000 && !modalHandlers && !typing && !MS.busy && !MS.timer) applyUpdate();
+}, 30000);
+UPD.lastTouch = Date.now();
+['touchstart','mousedown','keydown'].forEach(function(ev){ document.addEventListener(ev, function(){ UPD.lastTouch = Date.now(); }, true); });
+document.addEventListener('visibilitychange', function(){
+  if (document.visibilityState === 'visible' && Date.now() - UPD.lastCheck > 600000) checkUpdate();
 });
 
 /* Drehen / Fenstergröße: neu zeichnen */
