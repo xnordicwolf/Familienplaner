@@ -207,6 +207,9 @@ body.dark .wbadge.kid-sick{background:#3d1f24;border-color:#653139}
 .wrow.kid{padding-bottom:4px}
 /* iPhone/iPad als Web-App: Kopfzeile unter die Unschärfe-Zone am oberen Rand rücken */
 body.standalone header{padding-top:42px}
+/* Leichter Modus für alte Geräte: keine teuren Effekte */
+body.lite,html.lite body{background-image:none !important;background-attachment:scroll !important}
+html.lite .hero,html.lite .tcard,html.lite .bd-next{box-shadow:none !important}
 
 /* Geburtstage, Kinderwochenende, Müll */
 .tag.bd{background:rgba(240,143,154,.2);color:#b03a52}
@@ -513,9 +516,22 @@ body.dark .mlabel.fer{color:#d8bb62}
 (function(){
 'use strict';
 
+/* ---------- Altes iOS (z. B. iPad mini 1 mit iOS 9) ---------- */
+var OLD_IOS = /(iPad|iPhone|iPod).* OS [5-9]_/.test(navigator.userAgent || '');
+var EMO = {'\uD83D\uDED2':'\uD83C\uDFEA', '\uD83C\uDF7D':'\uD83C\uDF74', '\uD83D\uDD70':'\uD83D\uDD50', '\uD83D\uDDD1':'\uD83D\uDEAE',
+  '\uD83D\uDECD':'\uD83C\uDFEA', '\uD83D\uDE42':'\uD83D\uDE0A', '\uD83E\uDD12':'\uD83D\uDE37', '\uD83E\uDDC0':'\uD83D\uDC04'};
+var EMO_RE = new RegExp(Object.keys(EMO).join('|'), 'g');
+function fixEmoji(root){
+  if (!OLD_IOS || !root || !document.createTreeWalker) return;
+  var w = document.createTreeWalker(root, 4, null, false), n;
+  while ((n = w.nextNode())) {
+    var v = n.nodeValue;
+    if (v && v.search(EMO_RE) >= 0) n.nodeValue = v.replace(EMO_RE, function(m){ return EMO[m]; });
+  }
+}
 /* ---------- Konstanten ---------- */
 /* Bei jeder neuen Version erhöhen – die App erkennt daran Updates auf GitHub */
-var APP_VERSION = '2026-12-14.3';
+var APP_VERSION = '2026-12-19.1';
 var STORE_KEY = 'familienplaner-v1';
 var FREQ_KEY = 'familienplaner-freq';
 var UI_KEY = 'familienplaner-ui';
@@ -583,7 +599,7 @@ var FERIEN = [
 ];
 
 /* ---------- Zustand ---------- */
-var S = {members: clone(DEFAULT_MEMBERS), pattern: {}, extra: defaultExtra(), events:{}, shopping:{}, meals:{}, notes:{}, work:{}, birthdays:{}, todos:{}, gone:{}};
+var S = {members: clone(DEFAULT_MEMBERS), pattern: {}, extra: defaultExtra(), events:{}, shopping:{}, meals:{}, notes:{}, work:{}, birthdays:{}, todos:{}, gone:{}, alias:{}};
 var UI = {notesSub:'notes', tab:'today', calMode:'week', calRef:today(), mealRef:today(), filter:[]};
 var PREFS = {theme:'auto', big:false, hol:true, ferien:true, karneval:true};
 var db = null;
@@ -644,6 +660,7 @@ function loadCache(){
         if (d.pattern && typeof d.pattern === 'object') S.pattern = d.pattern;
         if (typeof d.cfgUpdated === 'number') S.cfgUpdated = d.cfgUpdated;
         if (d.gone && typeof d.gone === 'object') S.gone = d.gone;
+        if (d.alias && typeof d.alias === 'object') S.alias = d.alias;
         if (d.extra) S.extra = mergeExtra(d.extra);
         COLS.forEach(function(c){ if (d[c] && typeof d[c] === 'object') S[c] = d[c]; });
       }
@@ -788,7 +805,7 @@ function isDark(){
   return hr >= 21 || hr < 6;
 }
 function applyTheme(){
-  var cls = (isDark() ? 'dark' : '') + (PREFS.big ? ' big' : '') + (/standalone/.test(document.documentElement.className) ? ' standalone' : '');
+  var cls = (isDark() ? 'dark' : '') + (PREFS.big ? ' big' : '') + (/standalone/.test(document.documentElement.className) ? ' standalone' : '') + (OLD_IOS ? ' lite' : '');
   if (document.body.className !== cls) document.body.className = cls;
 }
 
@@ -837,11 +854,15 @@ function writeErr(e){
 function put(col, obj){
   /* Verknüpfung zu Outlook/To Do beim Bearbeiten erhalten */
   var prev = S[col][obj.id];
-  if (prev) ['msId','msMod','msSync','msSkip','msReadOnly','msSeen','colorAt'].forEach(function(k){ if (!(k in obj) && (k in prev)) obj[k] = prev[k]; });
+  if (prev) ['msId','msMod','msSync','msSkip','msReadOnly','msSeen','colorAt','origin','viaRelay','claim'].forEach(function(k){ if (!(k in obj) && (k in prev)) obj[k] = prev[k]; });
+  else if (!obj.msId) { obj.origin = DEVICE_ID; if (relayOnly()) obj.viaRelay = true; }
   obj.updated = Date.now();
-  if (GONE_COLS[col]) delete S.gone[col + '/' + obj.id];
+  /* Änderung auf dem alten iPad markieren: nur solche schicken die Handys an Microsoft */
+  if (relayOnly()) obj.relayEdit = obj.updated; else delete obj.relayEdit;
+  delete S.gone[col + '/' + obj.id];
   S[col][obj.id] = obj;
   msChanged(col);
+  relayChanged();
   persist();
   render();
   if (db) {
@@ -852,16 +873,23 @@ function put(col, obj){
 function del(col, id){
   var old = S[col][id];
   if (old && old.msId && MS_COLS[col]) { MSS.tomb.push({col:col, msId:old.msId, list:MSS.ids[MS_COLS[col]] || ''}); saveMS(); }
-  if (GONE_COLS[col]) S.gone[col + '/' + id] = Date.now();
+  markGone(col, old || {id:id});
   delete S[col][id];
   msChanged(col);
+  relayChanged();
   persist();
   render();
   if (db) enqueue(col + '/' + id, function(){ return db.collection(col).doc(id).delete(); }).catch(writeErr);
 }
+function markGone(col, item){
+  var t = Date.now();
+  S.gone[col + '/' + item.id] = t;
+  if (item.msId) S.gone[col + '/ms:' + item.msId] = t;
+}
 function putConfig(){
   S.cfgUpdated = Date.now();
   msChanged('cfg');
+  relayChanged();
   persist();
   render();
   if (db) {
@@ -884,11 +912,14 @@ function setSync(state){
     'ms-ok': ['\u2601\uFE0E Outlook ' + (MSS.last ? (function(d){ return pad(d.getHours()) + ':' + pad(d.getMinutes()); })(new Date(MSS.last)) : ''), 'sync ok'],
     'ms-busy': ['Synchronisiere …', 'sync'],
     'ms-login': ['Microsoft-Anmeldung nötig', 'sync warn'],
-    'ms-error': ['Sync-Fehler', 'sync warn']
+    'ms-error': ['Sync-Fehler', 'sync warn'],
+    'rl-ok': ['\u2601\uFE0E ' + (RELAY.last ? (function(d){ return pad(d.getHours()) + ':' + pad(d.getMinutes()); })(new Date(RELAY.last)) : ''), 'sync ok'],
+    'rl-busy': ['Synchronisiere …', 'sync'],
+    'rl-error': ['Sync-Fehler', 'sync warn']
   };
   var m = map[state] || map.connecting;
   if (narrow()) {
-    var short = {connecting:'…', ok:'\u2601\uFE0E', stale:'Offline', error:'Fehler', local:'Lokal', 'ms-busy':'\u21BB', 'ms-login':'Anmelden!', 'ms-error':'Fehler'};
+    var short = {connecting:'…', ok:'\u2601\uFE0E', stale:'Offline', error:'Fehler', local:'Lokal', 'ms-busy':'\u21BB', 'ms-login':'Anmelden!', 'ms-error':'Fehler', 'rl-busy':'\u21BB', 'rl-error':'Fehler'};
     if (state === 'ms-ok') m = [m[0].replace(' Outlook', ''), m[1]];
     else if (short[state]) m = [short[state], m[1]];
   }
@@ -909,7 +940,7 @@ function connect(){
   }
   attempt();
 }
-function goLocal(){ setSync('local'); msInit(); }
+function goLocal(){ setSync('local'); relayInit(); if (!relayOnly()) msInit(); }
 function subscribe(){
   setSync('connecting');
   var done = {};
@@ -1058,6 +1089,7 @@ function render(){
   else if (UI.tab === 'meal') renderMeals();
   else if (UI.tab === 'bday') renderBirthdays();
   else renderNotes();
+  fixEmoji($('app'));
 }
 
 function kidsSickToday(ds){
@@ -1379,6 +1411,7 @@ function renderNotesList(){
 /* ---------- Dialoge ---------- */
 function openModal(html, handlers, afterOpen){
   $('sheet').innerHTML = html;
+  fixEmoji($('sheet'));
   modalHandlers = handlers || {};
   $('modal').className = 'modal';
   $('modal').scrollTop = 0;
@@ -1660,7 +1693,7 @@ function settingsHtml(page){
   if (page === 'main') {
     var kids = ex.kids.on ? WD_NAMES[ex.kids.start].substr(0, 2) + '–' + WD_NAMES[ex.kids.end].substr(0, 2) + ', ' + (ex.kids.parity === 'even' ? 'gerade' : 'ungerade') + ' KW' : 'aus';
     var tr = TRASH.filter(function(x){ return ex.trash[x[0]].on; }).map(function(x){ return x[1]; }).join(', ') || 'keine eingetragen';
-    var syncSub = db ? 'Claude-Konto' : (MSS.tok ? 'Outlook & To Do verbunden' : 'nicht verbunden');
+    var syncSub = db ? 'Claude-Konto' : (relayOnly() ? 'über GitHub-Relais' : (MSS.tok ? 'Outlook & To Do verbunden' : 'nicht verbunden'));
     html = '<h2>Einstellungen</h2>' +
       '<div class="set-list">' +
         setRow('family', '👪', 'Familie', S.members.map(function(m){ return m.name; }).join(', ')) +
@@ -1673,6 +1706,7 @@ function settingsHtml(page){
         setRow('look', '🎨', 'Darstellung', ({light:'Hell', dark:'Dunkel', auto:'Automatisch'})[PREFS.theme] + (PREFS.big ? ', große Schrift' : '')) +
       '</div><div class="set-list">' +
         setRow('sync', '☁️', 'Speicherung & Sync', syncSub) +
+        (db ? '' : setRow('relay', '\uD83D\uDCDF', 'Altes iPad (GitHub-Relais)', relayOn() ? (relayOnly() ? 'Dieses Gerät nutzt nur das Relais' : 'Brücke aktiv') : 'aus')) +
         setRow('backup', '💾', 'Datensicherung', 'Backup anzeigen oder einspielen') +
       '</div><div class="actions"><span class="grow"></span><button class="btn primary" data-act="m-cancel">Fertig</button></div>';
   } else if (page === 'family') {
@@ -1742,7 +1776,9 @@ function settingsHtml(page){
       [['0','Normal'],['1','Groß']].map(function(o){ return '<button type="button" class="' + ((PREFS.big ? '1' : '0') === o[0] ? 'on' : '') + '" data-act="m-pref" data-k="big" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' +
       '<div class="hint">Gilt nur für dieses Gerät.</div>';
   } else if (page === 'sync') {
-    html = backBtn() + '<h2>Speicherung &amp; Sync</h2><div class="infobox">' + esc(syncInfo()) + '</div>' + msSettingsHtml();
+    html = backBtn() + '<h2>Speicherung &amp; Sync</h2><div class="infobox">' + esc(syncInfo()) + '</div>' + (relayOnly() ? '<div class="infobox">Dieses Gerät gleicht nur über das GitHub-Relais ab. Die Handys übertragen die Änderungen nach Outlook und To Do. Einstellungen unter „Altes iPad (GitHub-Relais)“.</div>' : msSettingsHtml());
+  } else if (page === 'relay') {
+    html = backBtn() + relaySettingsHtml();
   } else if (page === 'backup') {
     html = backBtn() + '<h2>Datensicherung</h2><div class="actions"><button class="btn" data-act="m-export">Backup anzeigen</button><button class="btn" data-act="m-import">Backup einspielen</button></div><div id="bk"></div>';
   }
@@ -1881,6 +1917,29 @@ function openSettings(page){
     },
     'm-mslogout': function(){ msLogout(); closeModal(); toast('Von Microsoft abgemeldet'); },
     'm-mssync': function(){ closeModal(); MS.active = true; msSync(true); },
+    'm-rl-save': function(){
+      var c = {owner:$('rl-owner').value.trim(), repo:$('rl-repo').value.trim(), path:$('rl-path').value.trim() || 'familienplaner-daten.json',
+        token:$('rl-token').value.trim() || (RELAY.cfg && RELAY.cfg.token) || '', mode:$('rl-mode').value};
+      if (!c.owner || !c.repo || !c.token) { toast('Bitte Benutzer, Repository und Zugangsschlüssel eintragen.'); return; }
+      relaySetCfg(c);
+      $('rl-test').innerHTML = '<div class="hint">Teste die Verbindung …</div>';
+      relayTest().then(function(msg){ $('rl-test').innerHTML = '<div class="infobox">\u2705 ' + esc(msg) + '</div>'; relaySchedule(200); },
+        function(e){ $('rl-test').innerHTML = '<div class="infobox" style="color:var(--danger)">' + esc(e && e.msg || 'Fehler') + '</div>'; });
+    },
+    'm-rl-code': function(){
+      var code = relayCode($('rl-codemode').value);
+      if (!code) { toast('Erst das Relais einrichten.'); return; }
+      $('rl-codebox').innerHTML = '<div class="field" style="margin-top:10px"><label class="lbl">Einrichtungscode (enthält den Zugangsschlüssel – nur an eigene Geräte geben)</label><textarea class="inp" id="rl-codetext" readonly style="min-height:90px;font-size:12px">' + esc(code) + '</textarea></div>';
+      copyText(code);
+    },
+    'm-rl-paste': function(){
+      var v = ($('rl-pastetext').value || '').trim().replace(/^.*#relay=/, '');
+      var c = relayParseCode(v);
+      if (!c) { toast('Das ist kein gültiger Einrichtungscode.'); return; }
+      relaySetCfg(c); toast('Relais eingerichtet'); relaySchedule(200); openSettings('relay');
+    },
+    'm-rl-off': function(){ relaySetCfg(null); toast('Relais getrennt'); openSettings('relay'); },
+    'm-rl-now': function(){ relaySchedule(0); toast('Abgleich gestartet'); },
     'm-pref': function(el){
       var k = el.getAttribute('data-k'), v = el.getAttribute('data-v');
       PREFS[k] = k === 'big' ? v === '1' : v;
@@ -1962,14 +2021,14 @@ function stripMs(col){ values(S[col] || {}).forEach(function(l){ delete l.msId; 
 function http(url, opt){
   opt = opt || {};
   if (window.fetch) {
-    return window.fetch(url, opt).then(function(r){ return r.text().then(function(t){ return {ok:r.ok, status:r.status, text:t}; }); }, function(){ throw {msg:'Keine Verbindung'}; });
+    return window.fetch(url, opt).then(function(r){ return r.text().then(function(t){ return {ok:r.ok, status:r.status, text:t, etag:r.headers.get('ETag') || ''}; }); }, function(){ throw {msg:'Keine Verbindung'}; });
   }
   return new Promise(function(res, rej){
     var x = new XMLHttpRequest();
     x.open(opt.method || 'GET', url, true);
     var hd = opt.headers || {};
     Object.keys(hd).forEach(function(k){ x.setRequestHeader(k, hd[k]); });
-    x.onload = function(){ res({ok:x.status >= 200 && x.status < 300, status:x.status, text:x.responseText || ''}); };
+    x.onload = function(){ var et = ''; try { et = x.getResponseHeader('ETag') || ''; } catch (e) {} res({ok:x.status >= 200 && x.status < 300, status:x.status, text:x.responseText || '', etag:et}); };
     x.onerror = function(){ rej({msg:'Keine Verbindung'}); };
     x.ontimeout = x.onerror;
     x.timeout = 30000;
@@ -2113,7 +2172,7 @@ function syncCol(o){
         seen[r.id] = 1;
         var l = byMs[r.id], mod = r.lastModifiedDateTime;
         if (!l) {
-          var nw = o.from(r, null); nw.id = uid(o.prefix); nw.msId = r.id; nw.msMod = mod; nw.updated = nw.msSync = nw.msSeen = now;
+          var nw = o.from(r, null); nw.id = msLocalId(o.prefix, r.id, o.col); nw.msId = r.id; nw.msMod = mod; nw.updated = nw.msSync = nw.msSeen = now;
           if (o.forcePush && o.forcePush(r)) nw.msSync = now - 1;
           S[o.col][nw.id] = nw; changed = true; return;
         }
@@ -2131,13 +2190,14 @@ function syncCol(o){
         if ((l.updated || 0) > (l.msSync || 0)) { delete l.msId; return; }
         /* Gerade erst angelegt und noch nicht in der Liste von Microsoft? Behalten statt löschen. */
         if (!l.msSeen && now - (l.msSync || 0) < 10 * 60000) return;
+        markGone(o.col, l);
         delete S[o.col][l.id]; changed = true;
       });
     }
     var tombs = MSS.tomb.filter(function(t){ return t.col === o.col; });
     return seq(tombs, function(t){ return o.remove(t).then(function(){ var i = MSS.tomb.indexOf(t); if (i >= 0) MSS.tomb.splice(i, 1); saveMS(); }); });
   }).then(function(){
-    var dirty = values(S[o.col]).filter(function(l){ return (!l.msId || (l.updated || 0) > (l.msSync || 0)) && (!o.pushable || o.pushable(l)); });
+    var dirty = values(S[o.col]).filter(function(l){ return (!l.msId || (l.updated || 0) > (l.msSync || 0)) && (!o.pushable || o.pushable(l)) && msCanPush(l); });
     return seq(dirty, function(l){
       var stamp = l.updated || now;
       return (l.msId ? o.update(l) : o.create(l)).then(function(r){
@@ -2448,7 +2508,7 @@ function msAuthProblem(){
 }
 function msSync(manual, quick){
   if (!MS.active) return;
-  if (MS.busy) { MS.again = true; if (!quick) MS.needFull = true; return; }
+  if (MS.busy || RELAY.busy) { MS.again = true; if (!quick) MS.needFull = true; return; }
   MS.busy = true; setSync('ms-busy');
   if (!quick) { MS.needFull = false; MS.lastFull = Date.now(); }
   if (quick) return msSyncQuick();
@@ -2482,7 +2542,8 @@ function msSync(manual, quick){
 function msDone(changed){
   MS.busy = false;
   persist();
-  if (changed) render();
+  if (changed) { render(); relayChanged(); }
+  if (RELAY.again && !RELAY.busy) { RELAY.again = false; relaySchedule(300); }
   if (MS.again) { MS.again = false; clearTimeout(MS.timer); MS.timer = setTimeout(function(){ MS.timer = null; msSync(false, !MS.needFull); }, 300); }
 }
 /* Schneller Abgleich nur für Einkauf & ToDo (wenige Sekunden) */
@@ -2613,14 +2674,314 @@ $('shopForm').addEventListener('submit', function(e){
   $('shopInput').focus();
 });
 
+/* ---------- GitHub-Relais: Datenablage für Geräte ohne Microsoft-Anmeldung (altes iPad) ----------
+   Ein privates GitHub-Repository enthält eine Datei mit dem kompletten Stand.
+   - „Nur Relais“ (altes iPad): liest und schreibt nur diese Datei.
+   - „Brücke“ (Handys mit Microsoft-Sync): gleicht die Datei zusätzlich ab und überträgt
+     Änderungen vom iPad nach Outlook / To Do. Neue Einträge vom iPad werden per
+     „Reservierung“ (claim) von genau einem Gerät an Microsoft übergeben – keine Doppelten. */
+var RELAY_KEY = 'familienplaner-relay', DEVICE_KEY = 'familienplaner-device';
+var RELAY_COLS = ['events', 'shopping', 'notes', 'todos', 'meals', 'work', 'birthdays'];
+var DEVICE_ID = (function(){ try { var d = localStorage.getItem(DEVICE_KEY); if (!d) { d = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); localStorage.setItem(DEVICE_KEY, d); } return d; } catch (e) { return 'd' + Math.random().toString(36).slice(2, 10); } })();
+var RELAY = {cfg:null, busy:false, again:false, timer:null, etag:'', sha:'', remoteCanon:'', last:0, lastErr:'', owned:{}, tick:0};
+try { RELAY.cfg = JSON.parse(localStorage.getItem(RELAY_KEY) || 'null'); } catch (e) {}
+function relayOn(){ var c = RELAY.cfg; return !db && !!(c && c.owner && c.repo && c.token); }
+function relayOnly(){ return relayOn() && RELAY.cfg.mode === 'only'; }
+function relaySetCfg(c){
+  RELAY.cfg = c; RELAY.etag = ''; RELAY.sha = ''; RELAY.remoteCanon = '';
+  try { if (c) localStorage.setItem(RELAY_KEY, JSON.stringify(c)); else localStorage.removeItem(RELAY_KEY); } catch (e) {}
+  if (c && c.mode === 'only') { MS.active = false; clearTimeout(MS.timer); }
+  if (relayOnly()) setSync('rl-busy');
+}
+function b64enc(s){ return btoa(unescape(encodeURIComponent(s))); }
+function b64dec(s){ return decodeURIComponent(escape(atob(String(s).replace(/\s/g, '')))); }
+function relayCode(mode){
+  var c = RELAY.cfg; if (!relayOn()) return '';
+  return b64enc(JSON.stringify({o:c.owner, r:c.repo, p:c.path, t:c.token, m:mode || 'only'}));
+}
+function relayParseCode(v){
+  try { var d = JSON.parse(b64dec(v)); if (d && d.o && d.r && d.t) return {owner:d.o, repo:d.r, path:d.p || 'familienplaner-daten.json', token:d.t, mode:d.m === 'bridge' ? 'bridge' : 'only'}; } catch (e) {}
+  return null;
+}
+function ghBase(){ var c = RELAY.cfg; return 'https://api.github.com/repos/' + encodeURIComponent(c.owner) + '/' + encodeURIComponent(c.repo); }
+function ghFileUrl(){ return ghBase() + '/contents/' + String(RELAY.cfg.path || 'familienplaner-daten.json').split('/').map(encodeURIComponent).join('/'); }
+function gh(method, url, body, extra){
+  var hd = {'Authorization':'token ' + RELAY.cfg.token, 'Accept':'application/vnd.github+json'};
+  if (body !== undefined) hd['Content-Type'] = 'application/json';
+  if (extra) Object.keys(extra).forEach(function(k){ hd[k] = extra[k]; });
+  return http(url, {method:method, headers:hd, body: body === undefined ? undefined : JSON.stringify(body), cache:'no-store'});
+}
+function ghErr(r){
+  var j = jparse(r.text), m = j && j.message ? j.message : 'HTTP ' + r.status;
+  if (r.status === 401) m = 'Zugangsschlüssel ungültig oder abgelaufen';
+  else if (r.status === 404) m = 'Repository nicht gefunden oder kein Zugriff – Name und Schlüssel-Berechtigung prüfen';
+  else if (r.status === 403) m = 'Zugriff verweigert (' + m + ')';
+  return {status:r.status, msg:m};
+}
+function relayTest(){
+  return gh('GET', ghBase() + '?t=' + Date.now()).then(function(r){
+    if (!r.ok) throw ghErr(r);
+    var j = jparse(r.text) || {};
+    if (j.permissions && j.permissions.push === false) throw {msg:'Der Schlüssel darf nicht schreiben – Berechtigung „Contents: Read and write“ setzen.'};
+    return 'Verbindung zu ' + (j.full_name || RELAY.cfg.repo) + ' steht' + (j['private'] === false ? ' – ACHTUNG: Das Repository ist öffentlich! Bitte auf privat stellen.' : ' (privat).');
+  });
+}
+/* Stabile, sortierte JSON-Form zum Vergleichen */
+function stableStr(x){
+  if (x === null || typeof x !== 'object') return JSON.stringify(x === undefined ? null : x);
+  if (Array.isArray(x)) return '[' + x.map(stableStr).join(',') + ']';
+  return '{' + Object.keys(x).sort().filter(function(k){ return x[k] !== undefined; }).map(function(k){ return JSON.stringify(k) + ':' + stableStr(x[k]); }).join(',') + '}';
+}
+var LOCAL_ONLY = ['msSync', 'msMod', 'msSeen', 'msSkip', 'msReadOnly'];
+function relayItem(x){ var y = clone(x); LOCAL_ONLY.forEach(function(k){ delete y[k]; }); return y; }
+function contentOf(x){ var y = relayItem(x); delete y.updated; delete y.claim; delete y.id; return stableStr(y); }
+function relayPayload(){
+  var cols = {};
+  RELAY_COLS.forEach(function(col){ var o = {}; values(S[col]).forEach(function(x){ if (x && x.id) o[x.id] = relayItem(x); }); cols[col] = o; });
+  return {app:'familienplaner-relay', v:1, cfg:{updated:S.cfgUpdated || 0, members:S.members, pattern:S.pattern, extra:S.extra}, cols:cols, gone:S.gone, alias:S.alias};
+}
+/* Deterministische ID für Einträge aus Microsoft, damit alle Geräte dieselbe ID nutzen */
+function hash53(str){
+  var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (var i = 0; i < str.length; i++) { var ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
+function msLocalId(prefix, msId, col){
+  var id = prefix + 'm' + hash53(String(msId));
+  return (S[col] && S[col][id] && S[col][id].msId && S[col][id].msId !== msId) ? uid(prefix) : id;
+}
+function msCanPush(l){
+  if (l.msId) return true;
+  if (l.viaRelay || (l.origin && l.origin !== DEVICE_ID)) return !!(RELAY.owned[l.id] && Date.now() - RELAY.owned[l.id] < 170000);
+  return true;
+}
+/* Zusammenführen: neuere Änderung gewinnt, Löschungen über „gone“, Doppelte über msId */
+function relayMerge(R){
+  var changed = {any:false, slow:false};
+  function mark(col){ changed.any = true; if (!QUICK[col]) changed.slow = true; }
+  var rg = R.gone || {};
+  Object.keys(rg).forEach(function(k){ if (!S.gone[k] || rg[k] > S.gone[k]) S.gone[k] = rg[k]; });
+  if (R.cfg && (R.cfg.updated || 0) > (S.cfgUpdated || 0)) {
+    if (Array.isArray(R.cfg.members) && R.cfg.members.length) S.members = sanitizeMembers(R.cfg.members);
+    if (R.cfg.pattern && typeof R.cfg.pattern === 'object') S.pattern = R.cfg.pattern;
+    if (R.cfg.extra) S.extra = mergeExtra(R.cfg.extra);
+    S.cfgUpdated = R.cfg.updated; mark('cfg');
+  }
+  /* Zuordnungen „Kennung A = Kennung B“ übernehmen */
+  var ra = R.alias || {};
+  Object.keys(ra).forEach(function(k){ var x = ra[k]; if (x && x.to && (!S.alias[k] || (x.t || 0) > (S.alias[k].t || 0))) S.alias[k] = x; });
+  RELAY_COLS.forEach(function(col){
+    var rm = (R.cols && R.cols[col]) || {}, lm = S[col];
+    function goneT(id, msId){ return Math.max(S.gone[col + '/' + id] || 0, msId ? (S.gone[col + '/ms:' + msId] || 0) : 0); }
+    function res(id){ var n = 0; while (S.alias[col + '/' + id] && n++ < 8) id = S.alias[col + '/' + id].to; return id; }
+    function byMs(msId){ var f = null; values(lm).forEach(function(x){ if (!f && x.msId === msId) f = x; }); return f; }
+    function newer(a, b){ return (a.updated || 0) > (b.updated || 0); }
+    /* zwei lokale Einträge sind derselbe: in den mit der kleineren Kennung zusammenführen */
+    function unite(a, b){
+      var keep = a.id < b.id ? a : b, drop = keep === a ? b : a;
+      var src = newer(drop, keep) ? drop : keep;
+      var u = clone(src); u.id = keep.id;
+      ['msId','msMod','msSync','msSeen','msSkip','msReadOnly'].forEach(function(k){ var v = keep[k] !== undefined ? keep[k] : drop[k]; if (v !== undefined) u[k] = v; });
+      delete lm[drop.id]; lm[keep.id] = u;
+      S.alias[col + '/' + drop.id] = {to:keep.id, t:Date.now()};
+      if (RELAY.owned[drop.id]) RELAY.owned[keep.id] = RELAY.owned[drop.id];
+      mark(col);
+      return u;
+    }
+    /* lokale Einträge mit bekannter Zuordnung umhängen */
+    Object.keys(lm).forEach(function(id){
+      var to = res(id);
+      if (to === id || !lm[id]) return;
+      if (lm[to]) unite(lm[id], lm[to]);
+      else { var x = lm[id]; delete lm[id]; x.id = to; lm[to] = x; mark(col); }
+    });
+    Object.keys(rm).forEach(function(rid0){
+      var r = rm[rid0];
+      if (!r || typeof r !== 'object') return;
+      var rid = res(rid0);
+      var gt = goneT(rid, r.msId);
+      if (gt && gt >= (r.updated || 0)) return;
+      var l = lm[rid], lm2 = r.msId ? byMs(r.msId) : null;
+      if (l && lm2 && lm2 !== l) l = unite(l, lm2);
+      else if (!l && lm2) {
+        if (lm2.id === rid) l = lm2;
+        else {
+          /* gleiche Microsoft-ID, andere Kennung: kleinere Kennung gewinnt, die andere wird Alias */
+          if (rid < lm2.id) { delete lm[lm2.id]; S.alias[col + '/' + lm2.id] = {to:rid, t:Date.now()}; lm2.id = rid; lm[rid] = lm2; mark(col); }
+          else { S.alias[col + '/' + rid] = {to:lm2.id, t:Date.now()}; mark(col); }
+          l = lm2;
+        }
+      }
+      if (!l) {
+        var n = clone(r); n.id = rid;
+        if (n.msId) n.msSync = n.updated || 0;
+        lm[rid] = n; mark(col); return;
+      }
+      if (r.msId && !l.msId) { l.msId = r.msId; l.msSync = Math.min(l.updated || 0, r.updated || 0); mark(col); }
+      if (r.claim && (!l.claim || (r.claim.by !== DEVICE_ID && !RELAY.owned[l.id]))) {
+        if (stableStr(r.claim) !== stableStr(l.claim || null)) { l.claim = r.claim; mark(col); }
+      }
+      if (newer(r, l)) {
+        if (contentOf(r) === contentOf(l)) {
+          var wasSynced = (l.msSync || 0) >= (l.updated || 0);
+          l.updated = r.updated; if (wasSynced) l.msSync = r.updated;
+          return;
+        }
+        var u = clone(r); u.id = l.id;
+        LOCAL_ONLY.concat(['msId', 'msReadOnly']).forEach(function(k){ if (k in l) u[k] = l[k]; else delete u[k]; });
+        if (!u.msId && r.msId) { u.msId = r.msId; u.msSync = r.updated; }
+        /* Nur Änderungen vom alten iPad an Microsoft schicken – andere Handys übertragen ihre Änderungen selbst */
+        if (u.msId && !(r.relayEdit && r.relayEdit === r.updated)) u.msSync = u.updated;
+        if (l.claim && !u.claim) u.claim = l.claim;
+        lm[l.id] = u; mark(col);
+      }
+    });
+    /* Löschungen anwenden + Doppelte (gleiche msId) zusammenführen */
+    var seenMs = {};
+    Object.keys(lm).sort().forEach(function(id){
+      var l = lm[id];
+      if (!l) return;
+      var gt = goneT(id, l.msId);
+      if (gt && gt >= (l.updated || 0)) {
+        /* In Microsoft nur löschen, wenn wirklich dieser Microsoft-Eintrag gelöscht wurde */
+        var gms = l.msId ? (S.gone[col + '/ms:' + l.msId] || 0) : 0;
+        if (l.msId && gms && gms >= (l.updated || 0) && MS_COLS[col] && !relayOnly()) { MSS.tomb.push({col:col, msId:l.msId, list:MSS.ids[MS_COLS[col]] || ''}); saveMS(); }
+        delete lm[id]; mark(col); return;
+      }
+      if (l.msId) {
+        if (seenMs[l.msId] && lm[seenMs[l.msId]]) unite(lm[seenMs[l.msId]], l);
+        else seenMs[l.msId] = id;
+      }
+    });
+  });
+  var cut = Date.now() - 90 * 86400000;
+  Object.keys(S.gone).forEach(function(g){ if (S.gone[g] < cut) delete S.gone[g]; });
+  Object.keys(S.alias).forEach(function(g){ if (!S.alias[g] || (S.alias[g].t || 0) < cut) delete S.alias[g]; });
+  return changed;
+}
+/* Brücke: neue iPad-Einträge reservieren, damit genau ein Gerät sie an Microsoft schickt */
+function relayClaim(){
+  var now = Date.now(), mine = [];
+  Object.keys(MS_COLS).forEach(function(col){
+    values(S[col]).forEach(function(l){
+      if (l.msId) return;
+      var foreign = l.viaRelay || (l.origin && l.origin !== DEVICE_ID && now - (l.created || l.updated || now) > 30 * 60000);
+      if (!foreign) return;
+      if (l.claim && l.claim.by !== DEVICE_ID && now - (l.claim.at || 0) < 180000) return;
+      if (!(l.claim && l.claim.by === DEVICE_ID && now - l.claim.at < 120000)) l.claim = {by:DEVICE_ID, at:now};
+      mine.push(l.id);
+    });
+  });
+  return mine;
+}
+function relayChanged(){
+  if (!relayOn()) return;
+  if (relayOnly()) setSync('rl-busy');
+  relaySchedule(relayOnly() ? 700 : 2500);
+}
+function relaySchedule(ms){
+  if (!relayOn()) return;
+  clearTimeout(RELAY.timer);
+  RELAY.timer = setTimeout(function(){ RELAY.timer = null; relaySync(); }, ms);
+}
+function relaySync(){
+  if (!relayOn()) return;
+  if (RELAY.busy || MS.busy) { RELAY.again = true; return; }
+  RELAY.busy = true;
+  if (relayOnly()) setSync('rl-busy');
+  var url = ghFileUrl(), claimed = [];
+  gh('GET', url + '?t=' + Date.now(), undefined, RELAY.etag ? {'If-None-Match':RELAY.etag} : null).then(function(r){
+    if (r.status === 304) return null;
+    if (r.status === 404 && jparse(r.text) && /Not Found/i.test(jparse(r.text).message || '')) {
+      return gh('GET', ghBase() + '?t=' + Date.now()).then(function(rr){ if (!rr.ok) throw ghErr(rr); RELAY.sha = ''; RELAY.remoteCanon = ''; RELAY.etag = ''; return null; });
+    }
+    if (!r.ok) throw ghErr(r);
+    var j = jparse(r.text) || {};
+    RELAY.sha = j.sha || ''; RELAY.etag = r.etag || '';
+    var data = null;
+    try { data = JSON.parse(b64dec(j.content || '')); } catch (e) { data = null; }
+    if (!data || data.app !== 'familienplaner-relay') { RELAY.remoteCanon = ''; return null; }
+    var stripped = clone(data); delete stripped.written; delete stripped.by;
+    RELAY.remoteCanon = stableStr(stripped);
+    return data;
+  }).then(function(data){
+    var ch = data ? relayMerge(data) : {any:false};
+    if (!relayOnly()) claimed = relayClaim();
+    if (ch.any) {
+      persist(); render();
+      if (MS.active) { if (ch.slow) MS.needFull = true; MS.again = true; }
+    }
+    var pay = relayPayload(), canon = stableStr(pay);
+    if (canon === RELAY.remoteCanon) { claimed.forEach(function(id){ RELAY.owned[id] = Date.now(); }); return; }
+    pay.written = Date.now(); pay.by = DEVICE_ID;
+    var body = {message:'Familienplaner ' + new Date().toISOString(), content:b64enc(JSON.stringify(pay))};
+    if (RELAY.sha) body.sha = RELAY.sha;
+    return gh('PUT', url, body).then(function(r){
+      if (r.status === 409 || r.status === 422) { RELAY.etag = ''; RELAY.sha = ''; RELAY.again = true; return; }
+      if (!r.ok) throw ghErr(r);
+      var j = jparse(r.text) || {};
+      RELAY.sha = (j.content && j.content.sha) || ''; RELAY.etag = ''; RELAY.remoteCanon = canon;
+      claimed.forEach(function(id){ RELAY.owned[id] = Date.now(); });
+      if (claimed.length && MS.active) MS.again = true;
+    });
+  }).then(function(){
+    RELAY.last = Date.now(); RELAY.lastErr = '';
+    if (relayOnly()) setSync('rl-ok');
+  }, function(e){
+    RELAY.lastErr = (e && e.msg) || 'Verbindung fehlgeschlagen';
+    if (relayOnly()) setSync('rl-error');
+  }).then(function(){
+    RELAY.busy = false;
+    if (MS.again && MS.active && !MS.busy) { MS.again = false; clearTimeout(MS.timer); MS.timer = setTimeout(function(){ MS.timer = null; msSync(false, !MS.needFull); }, 300); }
+    if (RELAY.again) { RELAY.again = false; relaySchedule(400); }
+  });
+}
+function relayInit(){
+  if (!relayOn()) return;
+  if (relayOnly()) setSync('rl-busy');
+  relaySchedule(300);
+}
+/* Takt: altes iPad – Einkauf 5 s, sonst 10 s; Brücke alle 15 s (Abfragen ohne Änderung kosten nichts) */
+setInterval(function(){
+  RELAY.tick++;
+  if (!relayOn() || RELAY.busy || RELAY.timer || document.visibilityState === 'hidden') return;
+  var every = relayOnly() ? (UI.tab === 'shop' ? 1 : 2) : 3;
+  if (RELAY.tick % every === 0) relaySync();
+}, 5000);
+document.addEventListener('visibilitychange', function(){
+  if (!relayOn()) return;
+  if (document.visibilityState === 'hidden') { if (RELAY.timer) { clearTimeout(RELAY.timer); RELAY.timer = null; relaySync(); } }
+  else relaySchedule(300);
+});
+function relaySettingsHtml(){
+  var c = RELAY.cfg || {}, on = relayOn();
+  var st = on ? ((relayOnly() ? 'Dieses Gerät gleicht nur über das Relais ab.' : 'Brücke aktiv: dieses Gerät überträgt Änderungen vom alten iPad nach Outlook / To Do.') +
+    (RELAY.last ? ' Letzter Abgleich: ' + new Date(RELAY.last).toLocaleString('de-DE') + '.' : '') + (RELAY.lastErr ? ' Letzter Fehler – ' + RELAY.lastErr : '')) : 'Nicht eingerichtet.';
+  return '<h2>Altes iPad (GitHub-Relais)</h2><div class="infobox">' + esc(st) + '</div>' +
+    '<div class="hint">Für Geräte, die sich nicht bei Microsoft anmelden können: Die Daten liegen zusätzlich in einem <b>privaten</b> GitHub-Repository. Die Handys (Brücke) tragen Änderungen vom iPad in Outlook und To Do ein.</div>' +
+    '<h4>Einrichtungscode einfügen</h4>' +
+    '<div class="field"><textarea class="inp" id="rl-pastetext" style="min-height:70px;font-size:13px" placeholder="Code vom Handy hier einfügen"></textarea></div>' +
+    '<div class="actions"><span class="grow"></span><button class="btn primary" data-act="m-rl-paste">Code übernehmen</button></div>' +
+    '<h4>Oder von Hand einrichten</h4>' +
+    '<div class="row2">' + field('GitHub-Benutzer', '<input class="inp" id="rl-owner" type="text" autocapitalize="off" autocorrect="off" value="' + esc(c.owner || '') + '">') + field('Repository', '<input class="inp" id="rl-repo" type="text" autocapitalize="off" autocorrect="off" value="' + esc(c.repo || 'familienplaner-daten') + '">') + '</div>' +
+    field('Zugangsschlüssel (Fine-grained Token)', '<input class="inp" id="rl-token" type="password" autocapitalize="off" autocorrect="off" placeholder="' + (c.token ? 'gespeichert – leer lassen zum Behalten' : 'github_pat_…') + '">') +
+    '<div class="row2">' + field('Dateiname', '<input class="inp" id="rl-path" type="text" autocapitalize="off" value="' + esc(c.path || 'familienplaner-daten.json') + '">') +
+      field('Rolle dieses Geräts', '<select class="inp" id="rl-mode"><option value="bridge"' + (c.mode !== 'only' ? ' selected' : '') + '>Brücke (Handy mit Microsoft-Sync)</option><option value="only"' + (c.mode === 'only' ? ' selected' : '') + '>Nur Relais (altes iPad)</option></select>') + '</div>' +
+    '<div class="actions">' + (on ? '<button class="btn danger" data-act="m-rl-off">Trennen</button><button class="btn" data-act="m-rl-now">Jetzt abgleichen</button>' : '') + '<span class="grow"></span><button class="btn primary" data-act="m-rl-save">Speichern &amp; testen</button></div><div id="rl-test"></div>' +
+    (on ? '<h4>Weitere Geräte einrichten</h4><div class="row2">' + field('Code für', '<select class="inp" id="rl-codemode"><option value="only">altes iPad (nur Relais)</option><option value="bridge">weiteres Handy (Brücke)</option></select>') + '<div class="field"></div></div>' +
+      '<div class="actions"><span class="grow"></span><button class="btn" data-act="m-rl-code">Einrichtungscode kopieren</button></div><div id="rl-codebox"></div>' : '');
+}
+
 /* ---------- Update-Prüfung (nur bei eigener Webadresse, z. B. GitHub Pages) ---------- */
 var UPD = {found:'', lastCheck:0, shownAt:0, applying:false};
 function selfUrl(){ return location.origin + location.pathname; }
-function updPossible(){ return !db && location.protocol === 'https:' && !!window.fetch; }
+function updPossible(){ return !db && location.protocol === 'https:'; }
 function checkUpdate(){
   if (!updPossible() || UPD.applying) return;
   UPD.lastCheck = Date.now();
-  fetch(selfUrl() + '?nocache=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
+  http(selfUrl() + '?nocache=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text : ''; }).then(function(t){
     var m = String(t).match(/var APP_VERSION = '([^']+)'/);
     if (m && m[1] !== APP_VERSION) {
       if (!UPD.found) UPD.shownAt = Date.now();
@@ -2634,6 +2995,7 @@ function applyUpdate(){
   UPD.applying = true;
   $('updBar').textContent = 'Wird aktualisiert …';
   persistNow();
+  if (!window.fetch) { location.href = selfUrl() + '?v=' + encodeURIComponent(UPD.found) + location.hash; return; }
   /* Zwischenspeicher des Browsers für die Startseite gezielt erneuern, dann neu laden */
   var urls = [selfUrl(), selfUrl() + (/\/$/.test(location.pathname) ? 'index.html' : '')];
   Promise.all(urls.map(function(u){ return fetch(u, {cache:'reload'}).catch(function(){}); }))
@@ -2645,7 +3007,7 @@ setInterval(function(){
   if (Date.now() - UPD.lastCheck > 3600000) checkUpdate();
   /* Wand-Tablet: nach 5 Minuten ohne Bedienung selbst aktualisieren */
   var ae = document.activeElement, typing = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT');
-  if (UPD.found && Date.now() - UPD.shownAt > 300000 && Date.now() - UPD.lastTouch > 300000 && !modalHandlers && !typing && !MS.busy && !MS.timer) applyUpdate();
+  if (UPD.found && Date.now() - UPD.shownAt > 300000 && Date.now() - UPD.lastTouch > 300000 && !modalHandlers && !typing && !MS.busy && !MS.timer && !RELAY.busy && !RELAY.timer) applyUpdate();
 }, 30000);
 UPD.lastTouch = Date.now();
 ['touchstart','mousedown','keydown'].forEach(function(ev){ document.addEventListener(ev, function(){ UPD.lastTouch = Date.now(); }, true); });
@@ -2671,10 +3033,23 @@ setInterval(function(){
 }, 60000);
 
 /* ---------- Start ---------- */
+function relayFromHash(){
+  var m = String(location.hash || '').match(/^#relay=(.+)$/);
+  if (!m) return false;
+  var c = relayParseCode(decodeURIComponent(m[1]));
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  if (c) { relaySetCfg(c); setTimeout(function(){ toast('Relais eingerichtet'); }, 500); }
+  return !!c;
+}
+relayFromHash();
+/* Link geöffnet, während die App schon läuft */
+window.addEventListener('hashchange', function(){ if (relayFromHash()) { MS.active = false; relayInit(); render(); } });
 loadCache();
 try { if (window.navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)) document.documentElement.className += ' standalone'; } catch (e) {}
 render();
-msHandleRedirect().then(function(){ connect(); });
+fixEmoji(document.body);
+if (relayOnly()) { setSync('rl-busy'); relayInit(); }
+else msHandleRedirect().then(function(){ connect(); });
 })();
 </script>
 </body>
