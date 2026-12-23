@@ -231,7 +231,7 @@ body:not(.wide) .mcell{position:relative}body:not(.wide) .mcake{position:absolut
 .add-row input{flex:1;min-width:0;height:48px;border:1px solid transparent;border-radius:12px;padding:0 14px;font-size:17px;background:var(--card);-webkit-appearance:none}
 .add-row input:focus{outline:0;border-color:var(--accent)}
 .add-row .btn{width:48px;min-height:48px;padding:0;margin-left:8px;flex:none}.add-row .btn .ic{margin:0;width:24px;height:24px}
-.who-sel{flex:none;width:96px;height:48px;border:0;border-radius:12px;padding:0 10px;font-size:15px;background:var(--card);margin-left:8px;-webkit-appearance:none}
+.who-sel{flex:none;width:108px;height:48px;border:0;border-radius:12px;padding:0 10px;font-size:15px;background:var(--card);margin-left:8px;-webkit-appearance:none}
 .item{display:flex;align-items:center;width:100%;min-height:50px;text-align:left}
 .list .item + .item,.tcard .item + .item{border-top:1px solid var(--line)}
 .check{display:flex;align-items:center;justify-content:center;width:50px;align-self:stretch;min-height:48px;flex:none;position:relative}
@@ -384,7 +384,7 @@ body.wide #hGreet{font-size:25px}
 body.wide .hero h1{font-size:27px}
 body.wide #todayLine{font-size:14px}
 body.wide #v-today,body.wide #v-shop,body.wide #v-todo,body.wide #v-notes,body.wide #v-med,body.wide #v-bday,body.wide #v-school,body.wide #v-meal{max-width:1080px}
-body.wide #v-todo,body.wide #v-med,body.wide #v-bday,body.wide #recPane{max-width:720px}
+body.wide #todoPane,body.wide #v-med,body.wide #v-bday,body.wide #recPane{max-width:720px}
 body.wide .wtile{width:calc(16.666% - 6px);min-height:64px;padding:8px}
 body.wide .wtile .av{width:28px;height:28px;font-size:11px}
 body.wide .wx{font-size:13px}
@@ -442,6 +442,16 @@ body.big:not(.wide) .wx{font-size:11px}body.big:not(.wide) .wx b{font-size:13px}
 .et.eic{margin:0 21px 0 0;width:48px}
 .infobox .ic{width:17px;height:17px}
 @media (max-width:899px){ body.wide #clock{font-size:46px} body.wide #hWx{margin-right:18px;max-width:170px} body.wide #hWx .ic{width:36px;height:36px} body.wide .hero h1{font-size:23px;white-space:normal} body.wide #heroImg{width:104px;height:104px} }
+
+.phead small{display:block;font-size:14px;color:var(--muted)}
+.pwho{margin-bottom:10px}
+.pcnt{margin-left:auto;font-weight:400;font-size:14px}
+.prow{min-height:58px}.prow > .av{width:32px;height:32px;border-radius:16px;margin-right:12px;font-size:12px}
+.av.gen{background:var(--office);color:var(--officei)}.av.gen .ic{width:18px;height:18px}
+.pok{color:var(--homei)}.pok .ic{width:22px;height:22px;stroke-width:3}
+body.wide #packPane{max-width:none}
+
+.who-sel{padding-right:24px;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -634,7 +644,7 @@ var IC = {home:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M
 function ic(n){ return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + (IC[n] || '') + '</svg>'; }
 /* ---------- Konstanten ---------- */
 /* Bei jeder neuen Version erhöhen – die App erkennt daran Updates auf GitHub */
-var APP_VERSION = '2026-12-23.3';
+var APP_VERSION = '2026-12-23.4';
 var STORE_KEY = 'familienplaner-v1';
 var FREQ_KEY = 'familienplaner-freq';
 var UI_KEY = 'familienplaner-ui';
@@ -1401,7 +1411,7 @@ function trashAlert(tm, hr){
   return '<div class="alertbar">' + ic('bin') + '<b>Heute rausstellen:</b> ' + l.map(function(x){ return '<span class="tag trash"><i style="background:' + x[2] + '"></i>' + x[1] + '</span>'; }).join('') + '</div>';
 }
 /* Kurze Übersicht nach einem Update – einmal pro Gerät */
-var NEWS = ['<b>Erinnerungen:</b> im Termin wählbar. Damit das iPhone klingelt, einmal der Anleitung unter Einstellungen → Erinnerungen folgen', '<b>Packlisten</b> bei ToDo, mit Hinweis am Vortag', '<b>Wiederkehrende ToDos:</b> zum Beispiel „jeden Freitag Ranzen ausmisten“, auf Wunsch reihum', '<b>Wetter</b> auf der Heute-Seite: den Ort legst du in den Einstellungen fest'];
+var NEWS = ['<b>Packlisten pro Person:</b> auswählen, wer mitkommt, dann gibt es eine allgemeine Liste und eine für jeden', 'Kinder und Erwachsene bekommen passende Sachen, Wäsche wird nach Nächten berechnet', 'Bestehende Listen kannst du mit <b>Auf Personen aufteilen</b> umstellen'];
 function newsCard(){
   if (UI.seen === APP_VERSION) return '';
   return '<section class="tcard news"><div class="ch">Neu in dieser Version</div><ul>' + NEWS.map(function(n){ return '<li>' + n + '</li>'; }).join('') + '</ul><button class="btn primary" data-act="news-ok">Alles klar</button></section>';
@@ -2181,11 +2191,11 @@ function todoHtml(x){
     '<div class="item-text" data-act="' + k + '-edit' + id + '>' + esc(x.text) + meta + '</div>' + (m ? av(m) : '') +
     '<button class="edit" data-act="' + k + '-edit' + id + ' aria-label="' + esc(x.text) + ' bearbeiten">' + ic('dots') + '</button></div>';
 }
-function fillWhoSelect(sel){
+function fillWhoSelect(sel, first, list){
   if (document.activeElement === sel) return;
-  var opts = '<option value="">Alle</option>' + S.members.map(function(m){ return '<option value="' + esc(m.id) + '">' + esc(m.name) + '</option>'; }).join('');
+  var opts = '<option value="">' + (first || 'Alle') + '</option>' + (list || S.members).map(function(m){ return '<option value="' + esc(m.id) + '">' + esc(m.name) + '</option>'; }).join('');
   if (sel.getAttribute('data-opts') === opts) return;
-  var v = sel.value; sel.innerHTML = opts; sel.setAttribute('data-opts', opts); sel.value = v || '';
+  var v = sel.value; sel.innerHTML = opts; sel.setAttribute('data-opts', opts); sel.value = v || ''; if (sel.selectedIndex < 0) sel.value = '';
 }
 function renderTodos(){
   var pk = UI.todoSub === 'pack';
@@ -2260,21 +2270,51 @@ function openTask(x, kind){
 
 /* ---------- Packlisten ----------
    Jede Liste bleibt als Vorlage bestehen; „Neu packen“ entfernt nur die Häkchen.
-   Jeder Gegenstand ist ein eigener Eintrag, damit zwei Personen gleichzeitig packen können. */
-var PACK_TPL = [
-  ['Schwimmen', 'schwimm', false, 'Badesachen,Handtuch,Duschgel,Schwimmbrille,Badeschuhe,Haarbürste,Wechselwäsche,Tüte für Nasses,Trinken und Snack'],
-  ['Kinderwochenende', '', true, 'Kuscheltier,Schlafanzug,Unterwäsche und Socken,Oberteile,Hosen,Zahnbürste,Jacke und Schuhe,Medikamente,Schulsachen,Ladekabel'],
-  ['Urlaub', 'urlaub', false, 'Ausweise und Karten,Medikamente,Ladekabel,Unterwäsche und Socken,Oberteile,Hosen,Schlafanzug,Kulturbeutel,Sonnencreme,Regenjacke,Kuscheltier,Spiele für unterwegs,Proviant'],
-  ['Schulausflug', 'ausflug', false, 'Rucksack,Brotdose,Trinkflasche,Regenjacke,Sonnencreme und Kappe,Taschentücher,Taschengeld']
-];
-function packLists(){ return values(S.packs).filter(function(x){ return x && x.def && x.name; }).sort(function(a, b){ return a.name.localeCompare(b.name); }); }
-function packItems(id){ return values(S.packs).filter(function(x){ return x && !x.def && x.list === id && x.text; }).sort(function(a, b){ return (a.pos || 0) - (b.pos || 0); }); }
-function packCur(){ var l = packLists(); for (var i = 0; i < l.length; i++) if (l[i].id === UI.pack) return l[i]; return l[0] || null; }
-/* Häkchen vom letzten Mal (älter als 4 Tage) zählen nicht als gepackt */
-function packState(id){
-  var l = packItems(id), d = l.filter(function(x){ return x.done; }), newest = d.reduce(function(m, x){ return Math.max(m, x.doneAt || 0); }, 0), stale = d.length > 0 && Date.now() - newest > 4 * 86400000;
-  return {n:l.length, done:d.length, stale:stale, newest:newest};
+   Jeder Gegenstand ist ein eigener Eintrag, damit mehrere gleichzeitig packen können.
+   Kopf (def): people = wer mitkommt, nights = Nächte, mods = Zusätze wie Baden.
+   Sachen von Personen oder Zusätzen, die gerade nicht dabei sind, bleiben gespeichert und sind nur ausgeblendet.
+   Vorlagen: g = allgemein, p = jede Person, a = nur Erwachsene, k = nur Kinder; # = Menge nach Nächten. */
+var PACK_TPL = {
+  urlaub: {name:'Urlaub', match:'urlaub', nights:7,
+    g:'Ausweise und Karten,Reiseunterlagen,Reiseapotheke,Ladekabel,Proviant und Getränke,Shampoo und Duschgel,Zahnpasta,Sonnencreme,Spiele für alle,Taschentücher,Wäschebeutel',
+    p:'Unterwäsche#,Socken#,Oberteile#,Hosen,Pullover,Jacke,Schuhe,Schlafanzug,Zahnbürste',
+    a:'Kulturbeutel,Eigene Medikamente',
+    k:'Haarbürste,Kuscheltier,Buch oder Spiel für unterwegs,Wechselkleidung für unterwegs,Kappe oder Mütze,Regensachen',
+    mods:{bad:{name:'Baden', g:'Tasche für nasse Sachen', p:'Badesachen,Badetuch,Badeschuhe', k:'Schwimmhilfe oder Schwimmbrille,Sandspielzeug'},
+      snow:{name:'Schnee', g:'Lippenpflege', p:'Schneehose und Skijacke,Handschuhe,Mütze und Schal,Warme Unterwäsche,Winterstiefel', k:'Ersatzhandschuhe,Schlitten oder Bob'},
+      hike:{name:'Wandern', g:'Pflaster,Wanderkarte', p:'Wanderschuhe,Rucksack,Trinkflasche'}}},
+  weekend: {name:'Kinderwochenende', match:'', kids:true, who:'k', nights:2,
+    g:'Medikamente,Versichertenkarten,Ladekabel',
+    p:'Unterwäsche#,Socken#,Oberteile#,Hosen,Schlafanzug,Zahnbürste,Jacke und Schuhe', a:'', k:'Kuscheltier,Schulsachen'},
+  swim: {name:'Schwimmen', match:'schwimm',
+    g:'Eintritt und Geld,Duschgel,Tüte für nasse Sachen,Trinken und Snack',
+    p:'Badesachen,Handtuch,Badeschuhe,Frische Unterwäsche', a:'', k:'Schwimmbrille,Schwimmhilfe,Haarbürste'},
+  trip: {name:'Schulausflug', match:'ausflug', who:'k', g:'',
+    p:'Rucksack,Brotdose,Trinkflasche,Regenjacke,Kappe und Sonnencreme,Taschentücher', a:'', k:'Taschengeld,Zettel mit Telefonnummer'}
+};
+/* Aus der ersten Fassung: diese allgemeinen Punkte gehören jetzt zur Person */
+var PACK_OLD = 'unterwäsche und socken,oberteile,hosen,schlafanzug,kulturbeutel,regenjacke,kuscheltier,zahnbürste,jacke und schuhe,schulsachen,badesachen,handtuch,schwimmbrille,badeschuhe,haarbürste,wechselwäsche,rucksack,brotdose,trinkflasche,sonnencreme und kappe,taschentücher,taschengeld'.split(',');
+function packTpl(p){
+  if (p.tpl) return PACK_TPL[p.tpl] || null;
+  var low = str(p.name).trim().toLowerCase(), k = Object.keys(PACK_TPL).filter(function(x){ return PACK_TPL[x].name.toLowerCase() === low; })[0];
+  return k ? PACK_TPL[k] : null;
 }
+function packLists(){ return values(S.packs).filter(function(x){ return x && x.def && x.name; }).sort(function(a, b){ return a.name.localeCompare(b.name); }); }
+function packAll(id){ return values(S.packs).filter(function(x){ return x && !x.def && x.list === id && x.text; }).sort(function(a, b){ return (a.pos || 0) - (b.pos || 0); }); }
+function packPeople(p){ return p && Array.isArray(p.people) ? S.members.filter(function(m){ return p.people.indexOf(m.id) >= 0; }) : null; }
+/* Nur was für diese Reise zählt */
+function packItems(id){
+  var p = S.packs[id], ppl = p && Array.isArray(p.people) ? p.people : null, mods = (p && p.mods) || [];
+  return packAll(id).filter(function(x){ return (!ppl || !x.who || ppl.indexOf(x.who) >= 0) && (!x.mod || mods.indexOf(x.mod) >= 0); });
+}
+function packCur(){ var l = packLists(); for (var i = 0; i < l.length; i++) if (l[i].id === UI.pack) return l[i]; return l[0] || null; }
+function packQty(x, p){ return x.day && p && p.nights ? Math.min(p.nights + 1, 8) + '\u00D7' : ''; }
+/* Häkchen vom letzten Mal (älter als 4 Tage) zählen nicht als gepackt */
+function packCount(l){
+  var d = l.filter(function(x){ return x.done; }), newest = d.reduce(function(m, x){ return Math.max(m, x.doneAt || 0); }, 0);
+  return {n:l.length, done:d.length, stale:d.length > 0 && Date.now() - newest > 4 * 86400000, newest:newest};
+}
+function packState(id){ return packCount(packItems(id)); }
 function packsFor(ds){
   var prev = ymd(addDays(parse(ds), -1)), words = eventsOn(ds, false).filter(function(ev){ return !isMulti(ev) || ev.date === ds; }).map(function(ev){ return str(ev.title); });
   kids().forEach(function(m){ var s = schoolOn(m.id, ds); if (s) words = words.concat(s.sub); });
@@ -2288,74 +2328,171 @@ function packRows(ds, openOnly){
     return '<button class="ev" data-act="tab" data-tab="packs" data-id="' + esc(p.id) + '"><span class="et eic">' + ic('pack') + '</span><span class="ex"><span class="ev-title">Packen: ' + esc(p.name) + '</span><small>' + (left ? (s.stale || !s.done ? 'noch nichts gepackt' : 'noch ' + left + ' von ' + s.n) : 'alles gepackt') + '</small></span></button>';
   }).join('');
 }
+function packItemHtml(x, p){
+  var id = '" data-id="' + esc(x.id) + '"', q = packQty(x, p);
+  return '<div class="item' + (x.done ? ' done' : '') + '"><button class="check" data-act="pack-toggle' + id + ' aria-label="' + esc(x.text) + ' gepackt">' + ic('check') + '</button><div class="item-text" data-act="pack-toggle' + id + '>' + esc(x.text) + (q ? '<span class="qtyl">' + q + '</span>' : '') + '</div><button class="edit" data-act="pack-edit' + id + ' aria-label="' + esc(x.text) + ' bearbeiten">' + ic('dots') + '</button></div>';
+}
 function renderPacks(){
   var l = packLists(), cur = packCur();
-  show('packForm', !!cur);
   if (!cur) {
-    setHtml($('packBody'), ''); setHtml($('packHead'), '<div class="empty-state">' + ic('pack') + 'Einmal anlegen, immer wieder abhaken.<br>Womit möchtest du beginnen?</div>' + packTplHtml());
+    show('packForm', false); setHtml($('packBody'), '');
+    setHtml($('packHead'), '<div class="empty-state">' + ic('pack') + 'Einmal anlegen, immer wieder abhaken.<br>Womit möchtest du beginnen?</div>' + packTplHtml());
     return;
   }
-  fillWhoSelect($('packWho'));
-  var items = packItems(cur.id), s = packState(cur.id), groups = [{id:'', name:'Für alle'}].concat(S.members);
-  setHtml($('packHead'), '<div class="chips">' + l.map(function(p){ return '<button class="chip plain' + (p.id === cur.id ? ' on' : '') + '" data-act="pack-sel" data-id="' + esc(p.id) + '">' + esc(p.name) + '</button>'; }).join('') + '<button class="chip plain add" data-act="pack-new">+ Liste</button></div>' +
-    '<div class="phead"><span><b>' + (s.stale ? 'Zuletzt gepackt am ' + fmtShort(new Date(s.newest)) : (s.n && s.done === s.n ? 'Alles gepackt' : s.done + ' von ' + s.n + ' gepackt')) + '</b></span>' +
+  var ppl = packPeople(cur), items = packItems(cur.id), s = packCount(items);
+  var secs = [{id:'', name:ppl ? 'Allgemein' : 'Für alle'}].concat(ppl || S.members).map(function(m){ return {m:m, l:items.filter(function(x){ return (member(x.who) ? x.who : '') === m.id; })}; }).filter(function(x){ return x.l.length || ppl; });
+  /* Ansicht: '*' = Übersicht, '' = Allgemein, sonst eine Person */
+  var view = ppl && UI.packWho !== undefined && UI.packWho !== '*' && secs.some(function(x){ return x.m.id === UI.packWho; }) ? UI.packWho : '*';
+  function cnt(x){ var c = packCount(x.l); return !c.n ? 'leer' : (s.stale || !c.done ? c.n + (c.n > 1 ? ' Sachen' : ' Sache') : (c.done === c.n ? 'alles gepackt' : c.done + ' von ' + c.n)); }
+  var head = '<div class="chips freq plists">' + l.map(function(p){ return '<button class="chip plain' + (p.id === cur.id ? ' on' : '') + '" data-act="pack-sel" data-id="' + esc(p.id) + '">' + esc(p.name) + '</button>'; }).join('') + '<button class="chip plain add" data-act="pack-new">+ Liste</button></div>' +
+    '<div class="phead"><span><b>' + (s.stale ? 'Zuletzt gepackt am ' + fmtShort(new Date(s.newest)) : (s.n && s.done === s.n ? 'Alles gepackt' : s.done + ' von ' + s.n + ' gepackt')) + '</b>' + (ppl && cur.nights ? '<small>' + cur.nights + (cur.nights > 1 ? ' Nächte' : ' Nacht') + '</small>' : '') + '</span>' +
     (s.done ? '<button class="btn small' + (s.stale ? ' primary' : '') + '" data-act="pack-reset">Neu packen</button>' : '') + '<button class="edit" data-act="pack-opt" aria-label="Liste bearbeiten">' + ic('dots') + '</button></div>' +
-    '<div class="pbar"><i style="width:' + (s.n && !s.stale ? Math.round(s.done * 100 / s.n) : 0) + '%"></i></div>');
-  var parts = groups.map(function(g){ return [g, items.filter(function(x){ return (member(x.who) ? x.who : '') === g.id; })]; }).filter(function(x){ return x[1].length; });
-  setHtml($('packBody'), items.length ? columns(parts.map(function(x){
-    return [x[1].length + 1, (parts.length > 1 ? '<div class="cat-title">' + (x[0].id ? av(x[0]) + '&nbsp; ' : '') + esc(x[0].name) + '</div>' : '') + '<div class="list">' + x[1].map(function(y){
-      var id = '" data-id="' + esc(y.id) + '"';
-      return '<div class="item' + (y.done ? ' done' : '') + '"><button class="check" data-act="pack-toggle' + id + ' aria-label="' + esc(y.text) + ' gepackt">' + ic('check') + '</button><div class="item-text" data-act="pack-toggle' + id + '>' + esc(y.text) + '</div><button class="edit" data-act="pack-edit' + id + ' aria-label="' + esc(y.text) + ' bearbeiten">' + ic('dots') + '</button></div>';
-    }).join('') + '</div>'];
-  })) : '<div class="empty">Noch leer. Trage oben ein, was mit muss.</div>');
+    '<div class="pbar"><i style="width:' + (s.n && !s.stale ? Math.round(s.done * 100 / s.n) : 0) + '%"></i></div>';
+  if (ppl) head += '<div class="chips freq pwho"><button class="chip plain' + (view === '*' ? ' on' : '') + '" data-act="pack-view" data-id="*">Übersicht</button>' + secs.map(function(x){
+    return '<button class="chip' + (x.m.id ? '' : ' plain') + (view === x.m.id ? ' on' : '') + '" data-act="pack-view" data-id="' + esc(x.m.id) + '">' + (x.m.id ? av(x.m) : '') + esc(x.m.name) + '</button>';
+  }).join('') + '</div>';
+  else if (packTpl(cur)) head += '<button class="linkbtn" data-act="pack-setup">' + ic('people') + 'Auf Personen aufteilen</button>';
+  setHtml($('packHead'), head);
+  /* Eingabezeile: in der Personen-Ansicht ist schon klar, für wen */
+  show('packForm', true); show('packWho', view === '*');
+  fillWhoSelect($('packWho'), ppl ? 'Allgemein' : 'Alle', ppl || S.members);
+  $('packInput').setAttribute('placeholder', view === '*' ? 'Was muss mit?' : (view ? 'Für ' + member(view).name + ' ergänzen' : 'Allgemein ergänzen'));
+  var html;
+  if (view !== '*') {
+    var one = secs.filter(function(x){ return x.m.id === view; })[0];
+    html = one.l.length ? '<div class="list">' + one.l.map(function(x){ return packItemHtml(x, cur); }).join('') + '</div>' : '<div class="empty">Noch leer. Trage oben ein, was mit muss.</div>';
+  } else if (ppl && !wide()) {
+    html = '<div class="list">' + secs.map(function(x){
+      var c = packCount(x.l), full = c.n && c.done === c.n && !s.stale;
+      return '<button class="hrow prow" data-act="pack-view" data-id="' + esc(x.m.id) + '">' + (x.m.id ? av(x.m) : '<span class="av gen">' + ic('pack') + '</span>') + '<span class="st">' + esc(x.m.name) + '<small>' + cnt(x) + '</small></span>' + (full ? '<span class="pok">' + ic('check') + '</span>' : ic('right')) + '</button>';
+    }).join('') + '</div>';
+  } else {
+    html = columns(secs.filter(function(x){ return x.l.length; }).map(function(x){
+      return [x.l.length + 1, (secs.length > 1 ? '<div class="cat-title">' + (x.m.id ? av(x.m) + '&nbsp; ' : '') + esc(x.m.name) + (ppl ? '<span class="pcnt">' + cnt(x) + '</span>' : '') + '</div>' : '') + '<div class="list">' + x.l.map(function(y){ return packItemHtml(y, cur); }).join('') + '</div>'];
+    })) || '<div class="empty">Noch leer. Trage oben ein, was mit muss.</div>';
+  }
+  if (ppl && view === '*') html += '<button class="linkbtn" data-act="pack-setup">' + ic('people') + 'Ändern, wer mitkommt</button>';
+  setHtml($('packBody'), html);
 }
 function packTplHtml(){
   var have = packLists().map(function(p){ return p.name.toLowerCase(); });
-  return '<div class="list">' + PACK_TPL.map(function(t, i){ return have.indexOf(t[0].toLowerCase()) >= 0 ? '' : '<button class="set-row" data-act="pack-tpl" data-i="' + i + '"><span class="st">' + t[0] + '<small>' + t[3].split(',').slice(0, 4).join(', ') + ' …</small></span>' + ic('plus') + '</button>'; }).join('') +
-    '<button class="set-row" data-act="pack-tpl" data-i="-1"><span class="st">Eigene Liste<small>Leer beginnen</small></span>' + ic('plus') + '</button></div>';
+  return '<div class="list">' + Object.keys(PACK_TPL).map(function(k){
+    var t = PACK_TPL[k]; if (have.indexOf(t.name.toLowerCase()) >= 0) return '';
+    return '<button class="set-row" data-act="pack-tpl" data-k="' + k + '"><span class="st">' + t.name + '<small>' + (t.who === 'k' ? 'Eine Liste pro Kind' : 'Allgemein und pro Person') + '</small></span>' + ic('plus') + '</button>';
+  }).join('') + '<button class="set-row" data-act="pack-tpl" data-k=""><span class="st">Eigene Liste<small>Leer beginnen</small></span>' + ic('plus') + '</button></div>';
 }
 function openPackNew(){ openModal('<h2>Neue Packliste</h2>' + packTplHtml() + '<div class="actions"><span class="grow"></span><button class="btn" data-act="m-cancel">Abbrechen</button></div>', {'m-cancel': closeModal}); }
-function packCreate(i){
-  if (i < 0) { openPackOpt(null); return; }
-  var t = PACK_TPL[i], id = uid('p');
-  if (modalHandlers) closeModal();
-  UI.pack = id; saveUI();
-  batch(function(){
-    put('packs', {id:id, def:true, name:t[0], match:t[1], kids:t[2]});
-    t[3].split(',').forEach(function(x, n){ put('packs', {id:uid('i') + n, list:id, text:x, who:'', pos:n, done:false}); });
+/* Fehlende Sachen für Personen und Zusätze anlegen. Schon Vorhandenes bleibt, wie die Familie es angepasst hat. */
+function packFill(p, t){
+  var all = packAll(p.id), pos = all.reduce(function(m, x){ return Math.max(m, x.pos || 0); }, 0), n = 0;
+  function add(txt, who, mod){
+    str(txt).split(',').filter(Boolean).forEach(function(s){
+      var day = s.slice(-1) === '#', o = {id:uid('i') + (n++), list:p.id, text:day ? s.slice(0, -1) : s, who:who, pos:++pos, done:false};
+      if (day) o.day = true; if (mod) o.mod = mod;
+      put('packs', o);
+    });
+  }
+  function has(who, mod){ return all.some(function(x){ return (x.who || '') === who && (x.mod || '') === mod; }); }
+  function txt(b, m){ return [b.p, m.adult ? b.a : b.k].filter(Boolean).join(','); }
+  if (t && !all.some(function(x){ return !x.who && !x.mod; })) add(t.g, '', '');
+  (packPeople(p) || []).forEach(function(m){
+    if (has(m.id, '')) return;
+    if (t) { add(txt(t, m), m.id, ''); return; }
+    /* Eigene Liste: von einer passenden Person übernehmen */
+    var like = S.members.filter(function(o){ return o.id !== m.id && o.adult === m.adult && has(o.id, ''); })[0];
+    if (like) all.filter(function(x){ return x.who === like.id && !x.mod; }).forEach(function(x){ var o = {id:uid('i') + (n++), list:p.id, text:x.text, who:m.id, pos:++pos, done:false}; if (x.day) o.day = true; put('packs', o); });
   });
+  if (t && t.mods) (p.mods || []).forEach(function(k){
+    var b = t.mods[k]; if (!b) return;
+    if (!has('', k)) add(b.g, '', k);
+    (packPeople(p) || []).forEach(function(m){ if (!has(m.id, k)) add(txt(b, m), m.id, k); });
+  });
+}
+/* Nächster passender Termin: Personen und Nächte daraus vorschlagen */
+function packTrip(match){
+  if (!match) return null;
+  var td = ymd(today()), low = match.toLowerCase();
+  return values(S.events).filter(function(ev){ return ev && ev.date >= td && (ev.repeat || 'none') === 'none' && str(ev.title).toLowerCase().indexOf(low) >= 0 && dayDiff(td, ev.date) <= 120; }).sort(function(a, b){ return a.date < b.date ? -1 : 1; })[0] || null;
+}
+/* Wer kommt mit, wie lange, was ist geplant? p = vorhandene Liste, k = neue Liste aus Vorlage; reset = Häkchen entfernen */
+function openPackSetup(p, k, reset){
+  var t = p ? packTpl(p) : PACK_TPL[k], trip = (!p || reset || !p.people) && t && t.nights && !(t.who === 'k') ? packTrip(p ? p.match : t.match) : null;
+  var sel = p && p.people ? p.people.slice() : (t && t.who === 'k' ? kids().map(function(m){ return m.id; }) : []), nights = (p && p.nights) || (t && t.nights) || 0, mods = ((p && p.mods) || []).slice(), split = p && !p.people;
+  if (trip) { if (evMembers(trip).length) sel = evMembers(trip).map(function(m){ return m.id; }); if (isMulti(trip)) nights = Math.min(21, dayDiff(trip.date, trip.endDate)); }
+  var days = []; for (var i = 1; i <= 21; i++) days.push(i);
+  function paint(){
+    $('f-kwho').innerHTML = oldBtn(S.members.map(function(m){ return '<button type="button" class="chip' + (sel.indexOf(m.id) >= 0 ? ' on' : '') + '" data-act="m-pwho" data-id="' + esc(m.id) + '">' + av(m) + esc(m.name) + '</button>'; }).join('') + '<button type="button" class="chip plain add" data-act="m-pall">' + (sel.length === S.members.length ? 'Keine' : 'Alle') + '</button>');
+    if ($('f-kmod')) $('f-kmod').innerHTML = oldBtn(Object.keys(t.mods).map(function(x){ return '<button type="button" class="chip plain' + (mods.indexOf(x) >= 0 ? ' on' : '') + '" data-act="m-pmod" data-id="' + x + '">' + t.mods[x].name + '</button>'; }).join(''));
+  }
+  function flip(l, id){ var i = l.indexOf(id); if (i >= 0) l.splice(i, 1); else l.push(id); paint(); }
+  openModal('<h2>' + (p ? (reset ? 'Neu packen: ' : '') + esc(p.name) : esc(t.name)) + '</h2>' +
+    (trip ? '<div class="hint" style="margin-top:-6px">Vorschlag aus dem Termin „' + esc(trip.title) + '“ ab ' + fmtShort(parse(trip.date)) + '</div>' : '') +
+    field('Wer kommt mit?', '<div class="chips" id="f-kwho"></div>') +
+    (t && t.mods ? field('Was habt ihr vor? (optional)', '<div class="chips" id="f-kmod"></div>') : '') +
+    (nights ? field('Wie viele Nächte?', '<select class="inp" id="f-knights">' + days.map(function(x){ return '<option value="' + x + '"' + (x === nights ? ' selected' : '') + '>' + x + (x > 1 ? ' Nächte' : ' Nacht') + '</option>'; }).join('') + '</select>') + '<div class="hint">Wäsche: ein Teil pro Tag, höchstens 8 pro Person.</div>' : '') +
+    '<div class="hint">' + (split ? 'Persönliche Sachen wandern aus der gemeinsamen Liste zu jeder Person.' : (p ? 'Eigene Ergänzungen bleiben erhalten, auch von Personen, die diesmal nicht mitkommen.' : 'Danach kannst du jede Liste frei anpassen.')) + '</div>' +
+    '<div class="actions"><span class="grow"></span><button class="btn" data-act="m-cancel">Abbrechen</button><button class="btn primary" data-act="m-save">' + (reset ? 'Häkchen entfernen und starten' : (p ? 'Übernehmen' : 'Liste anlegen')) + '</button></div>', {
+    'm-pwho': function(el){ flip(sel, el.getAttribute('data-id')); },
+    'm-pall': function(){ sel = sel.length === S.members.length ? [] : S.members.map(function(m){ return m.id; }); paint(); },
+    'm-pmod': function(el){ flip(mods, el.getAttribute('data-id')); },
+    'm-cancel': closeModal,
+    'm-save': function(){
+      if (!sel.length) { toast('Bitte auswählen, wer mitkommt.'); return; }
+      var id = p ? p.id : uid('p'), before = p ? [clone(S.packs[id])].concat(packAll(id).map(clone)) : [], o = p ? clone(S.packs[id]) : {id:id, def:true, name:t.name, match:t.match || '', kids:!!t.kids, tpl:k};
+      o.people = S.members.map(function(m){ return m.id; }).filter(function(x){ return sel.indexOf(x) >= 0; });
+      if ($('f-knights')) o.nights = +$('f-knights').value;
+      o.mods = mods; UI.pack = id; UI.packWho = '*'; saveUI();
+      closeModal();
+      batch(function(){
+        put('packs', o);
+        if (split && t) packAll(id).forEach(function(x){ if (!x.who && PACK_OLD.indexOf(x.text.trim().toLowerCase()) >= 0) del('packs', x.id); });
+        packFill(o, t);
+        if (reset) packAll(id).forEach(function(x){ if (x.done) { var c = clone(x); c.done = false; c.doneAt = 0; put('packs', c); } });
+      });
+      $('main').scrollTop = 0;
+      if (p) toast(reset ? 'Los geht’s' : 'Liste angepasst', function(){
+        var keep = {}; before.forEach(function(x){ keep[x.id] = 1; });
+        batch(function(){ packAll(id).forEach(function(x){ if (!keep[x.id]) del('packs', x.id); }); before.forEach(function(x){ put('packs', clone(x)); }); });
+      });
+    }
+  }, paint);
 }
 function packAdd(text, who){
   var cur = packCur(), l = splitItems(text); if (!cur || !l.length) return false;
-  var pos = packItems(cur.id).reduce(function(m, x){ return Math.max(m, x.pos || 0); }, 0);
+  var pos = packAll(cur.id).reduce(function(m, x){ return Math.max(m, x.pos || 0); }, 0);
   batch(function(){ l.forEach(function(x, n){ put('packs', {id:uid('i') + n, list:cur.id, text:x, who:who || '', pos:pos + n + 1, done:false}); }); });
   return true;
 }
 function openPackOpt(p){
   var e = p || {name:'', match:'', kids:false};
   openModal('<h2>' + (p ? 'Packliste bearbeiten' : 'Neue Packliste') + '</h2>' + field('Name', '<input class="inp" id="f-pname" type="text" value="' + esc(e.name) + '" placeholder="z. B. Turnbeutel">') +
+    (p ? '<button type="button" class="linkbtn" data-act="m-ppl">' + ic('people') + (p.people ? 'Ändern, wer mitkommt' : 'Auf Personen aufteilen') + '</button>' : '') +
     field('Am Vortag erinnern, wenn ein Termin oder Schulfach dieses Wort enthält', '<input class="inp" id="f-pmatch" type="text" autocapitalize="off" value="' + esc(e.match || '') + '" placeholder="z. B. Sport (leer = nicht erinnern)">') +
     '<label class="check-row"><input type="checkbox" id="f-pkids"' + (e.kids ? ' checked' : '') + '> Vor dem Kinderwochenende erinnern</label>' +
     '<div class="actions">' + (p ? '<button class="btn danger" data-act="m-del">Liste löschen</button>' : '') + '<span class="grow"></span><button class="btn" data-act="m-cancel">Abbrechen</button><button class="btn primary" data-act="m-save">Speichern</button></div>', {
     'm-cancel': closeModal,
-    'm-del': function(){ closeModal(); delUndo('packs', [p.id].concat(packItems(p.id).map(function(x){ return x.id; })), 'Packliste gelöscht'); },
+    'm-ppl': function(){ openPackSetup(p, null, false); },
+    'm-del': function(){ closeModal(); delUndo('packs', [p.id].concat(packAll(p.id).map(function(x){ return x.id; })), 'Packliste gelöscht'); },
     'm-save': function(){
       var n = $('f-pname').value.trim(); if (!n) { toast('Bitte einen Namen eingeben.'); return; }
-      var o = p ? clone(p) : {id:uid('p'), def:true}; o.name = n; o.match = $('f-pmatch').value.trim(); o.kids = $('f-pkids').checked;
-      UI.pack = o.id; saveUI(); closeModal(); put('packs', o);
+      var o = p ? clone(p) : {id:uid('p'), def:true, tpl:'own'}, t = p && !p.tpl ? Object.keys(PACK_TPL).filter(function(k){ return PACK_TPL[k] === packTpl(p); })[0] : '';
+      if (t) o.tpl = t;   /* Vorlage auch nach dem Umbenennen kennen */
+      o.name = n; o.match = $('f-pmatch').value.trim(); o.kids = $('f-pkids').checked;
+      UI.pack = o.id; UI.packWho = '*'; saveUI(); closeModal(); put('packs', o);
     }
   }, function(){ if (!p) $('f-pname').focus(); });
 }
 function openPackItem(x){
-  var who = x.who || '';
-  function chips(){ return '<button type="button" class="chip plain' + (who ? '' : ' on') + '" data-act="m-who" data-id="">Alle</button>' + S.members.map(function(m){ return '<button type="button" class="chip' + (who === m.id ? ' on' : '') + '" data-act="m-who" data-id="' + esc(m.id) + '">' + av(m) + esc(m.name) + '</button>'; }).join(''); }
-  openModal('<h2>Eintrag bearbeiten</h2>' + field('Was?', '<input class="inp" id="f-ptext" type="text" value="' + esc(x.text) + '">') + field('Für wen?', '<div class="chips" id="f-pwho">' + chips() + '</div>') +
+  var who = x.who || '', p = S.packs[x.list], ppl = packPeople(p);
+  function chips(){ return '<button type="button" class="chip plain' + (who ? '' : ' on') + '" data-act="m-who" data-id="">' + (ppl ? 'Allgemein' : 'Alle') + '</button>' + (ppl || S.members).map(function(m){ return '<button type="button" class="chip' + (who === m.id ? ' on' : '') + '" data-act="m-who" data-id="' + esc(m.id) + '">' + av(m) + esc(m.name) + '</button>'; }).join(''); }
+  openModal('<h2>Eintrag bearbeiten</h2>' + field('Was?', '<input class="inp" id="f-ptext" type="text" value="' + esc(x.text) + '">') + field(ppl ? 'Auf welche Liste?' : 'Für wen?', '<div class="chips" id="f-pwho"></div>') +
+    (p && p.nights ? '<label class="check-row"><input type="checkbox" id="f-pday"' + (x.day ? ' checked' : '') + '> Menge nach Nächten berechnen (' + Math.min(p.nights + 1, 8) + '\u00D7)</label>' : '') +
     '<div class="actions"><button class="btn danger" data-act="m-del">Löschen</button><span class="grow"></span><button class="btn" data-act="m-cancel">Abbrechen</button><button class="btn primary" data-act="m-save">Speichern</button></div>', {
     'm-who': function(el){ who = el.getAttribute('data-id'); $('f-pwho').innerHTML = oldBtn(chips()); },
     'm-cancel': closeModal,
     'm-del': function(){ closeModal(); delUndo('packs', [x.id], '„' + x.text + '“ gelöscht'); },
-    'm-save': function(){ var t = $('f-ptext').value.trim(); if (!t) return; var o = clone(S.packs[x.id] || x); o.text = t; o.who = who; put('packs', o); closeModal(); }
-  });
+    'm-save': function(){ var t = $('f-ptext').value.trim(); if (!t) return; var o = clone(S.packs[x.id] || x); o.text = t; o.who = who; if ($('f-pday')) o.day = $('f-pday').checked; put('packs', o); closeModal(); }
+  }, function(){ $('f-pwho').innerHTML = oldBtn(chips()); });
 }
 
 /* ---------- Wetter (Open-Meteo, CC BY 4.0) ----------
@@ -2496,7 +2633,7 @@ function openSearch(){
       else if (a === 'meal') { UI.mealRef = parse(d); UI.mealSub = 'plan'; go('meal'); openMeal(d, id); }
       else if (a === 'todo') { go('todo'); openTodo(id); }
       else if (a === 'chore') { go('todo'); openTask(S.chores[id], 'chore'); }
-      else if (a === 'packs') { UI.pack = id; UI.todoSub = 'pack'; UI.tab = 'todo'; saveUI(); render(); }
+      else if (a === 'packs') { UI.pack = id; UI.packWho = '*'; UI.todoSub = 'pack'; UI.tab = 'todo'; saveUI(); render(); }
       else if (a === 'note') { go('notes'); openNote(id); }
       else if (a === 'rec') { UI.mealSub = 'rec'; go('meal'); openRecipe(id); }
       else go(a);
@@ -3911,12 +4048,12 @@ document.addEventListener('click', function(e){
   if (e.target === $('modal')) { tryClose(); return; }
   if (!el) return;
   var act = el.getAttribute('data-act');
-  if (modalHandlers && act.indexOf('m-') === 0) { if (/^m-(member|who|cat|ncolor|wseg|color|mwho|slot|day)$/.test(act)) modalDirty = true; if (modalHandlers[act]) { e.preventDefault(); modalHandlers[act](el); } return; }
+  if (modalHandlers && act.indexOf('m-') === 0) { if (/^m-(member|who|cat|ncolor|wseg|color|mwho|slot|day|pwho|pall|pmod)$/.test(act)) modalDirty = true; if (modalHandlers[act]) { e.preventDefault(); modalHandlers[act](el); } return; }
   var ds = el.getAttribute('data-date');
   switch (act) {
     case 'tab':
       UI.tab = el.getAttribute('data-tab');
-      if (UI.tab === 'packs') { UI.tab = 'todo'; UI.todoSub = 'pack'; if (el.getAttribute('data-id')) UI.pack = el.getAttribute('data-id'); }
+      if (UI.tab === 'packs') { UI.tab = 'todo'; UI.todoSub = 'pack'; if (el.getAttribute('data-id')) { UI.pack = el.getAttribute('data-id'); UI.packWho = '*'; } }
       else if (UI.tab === 'todo') UI.todoSub = 'todo';
       scEdit = false; medFresh();
       saveUI(); render(); $('main').scrollTop = 0; break;
@@ -3989,9 +4126,11 @@ document.addEventListener('click', function(e){
     case 'chore-toggle': choreDone(el.getAttribute('data-id')); break;
     case 'chore-edit': if (S.chores[el.getAttribute('data-id')]) openTask(S.chores[el.getAttribute('data-id')], 'chore'); break;
     case 'chore-new': openTask(null, 'chore'); break;
-    case 'pack-sel': UI.pack = el.getAttribute('data-id'); saveUI(); render(); break;
+    case 'pack-sel': UI.pack = el.getAttribute('data-id'); UI.packWho = '*'; saveUI(); render(); break;
+    case 'pack-view': UI.packWho = el.getAttribute('data-id'); render(); $('main').scrollTop = 0; break;
+    case 'pack-setup': openPackSetup(packCur(), null, false); break;
     case 'pack-new': openPackNew(); break;
-    case 'pack-tpl': packCreate(+el.getAttribute('data-i')); break;
+    case 'pack-tpl': var ptk = el.getAttribute('data-k'); if (ptk) openPackSetup(null, ptk, false); else openPackOpt(null); break;
     case 'pack-opt': openPackOpt(packCur()); break;
     case 'pack-edit': if (S.packs[el.getAttribute('data-id')]) openPackItem(S.packs[el.getAttribute('data-id')]); break;
     case 'pack-toggle':
@@ -3999,7 +4138,8 @@ document.addEventListener('click', function(e){
       if (pi) { var po = clone(pi); po.done = !po.done; po.doneAt = po.done ? Date.now() : 0; put('packs', po); }
       break;
     case 'pack-reset':
-      var pc = packCur(); if (pc) batch(function(){ packItems(pc.id).forEach(function(x){ if (x.done) { var o = clone(x); o.done = false; o.doneAt = 0; put('packs', o); } }); });
+      var pc = packCur(); if (pc && pc.people) { openPackSetup(pc, null, true); break; }
+      if (pc) batch(function(){ packItems(pc.id).forEach(function(x){ if (x.done) { var o = clone(x); o.done = false; o.doneAt = 0; put('packs', o); } }); });
       break;
     case 'todo-edit':
       openTodo(el.getAttribute('data-id')); break;
@@ -4014,7 +4154,7 @@ $('todoForm').addEventListener('submit', function(e){
 });
 $('packForm').addEventListener('submit', function(e){
   e.preventDefault();
-  if (packAdd($('packInput').value, $('packWho').value)) $('packInput').value = '';
+  if (packAdd($('packInput').value, $('packWho').style.display === 'none' ? UI.packWho : $('packWho').value)) $('packInput').value = '';
   $('packInput').focus();
 });
 $('shopForm').addEventListener('submit', function(e){
@@ -4128,6 +4268,7 @@ function relayMerge(R){
   /* Zuordnungen „Kennung A = Kennung B“ übernehmen */
   var ra = R.alias || {};
   Object.keys(ra).forEach(function(k){ var x = ra[k]; if (x && x.to && (!S.alias[k] || (x.t || 0) > (S.alias[k].t || 0))) S.alias[k] = x; });
+  var unite0 = {};
   RELAY_COLS.forEach(function(col){
     var rm = (R.cols && R.cols[col]) || {}, lm = S[col];
     function goneT(id, msId){ return Math.max(S.gone[col + '/' + id] || 0, msId ? (S.gone[col + '/ms:' + msId] || 0) : 0); }
@@ -4146,6 +4287,7 @@ function relayMerge(R){
       mark(col);
       return u;
     }
+    unite0[col] = unite;
     /* lokale Einträge mit bekannter Zuordnung umhängen */
     Object.keys(lm).forEach(function(id){
       var to = res(id);
@@ -4212,10 +4354,27 @@ function relayMerge(R){
       }
     });
   });
+  relayTwins(unite0);
   var cut = Date.now() - 90 * 86400000;
   Object.keys(S.gone).forEach(function(g){ if (S.gone[g] < cut) delete S.gone[g]; });
   Object.keys(S.alias).forEach(function(g){ if (!S.alias[g] || (S.alias[g].t || 0) < cut) delete S.alias[g]; });
   return changed;
+}
+/* Derselbe Eintrag kam einmal über Microsoft und einmal (noch ohne Verknüpfung) über das Relais an, weil das
+   übertragende Handy gerade ausging: zusammenführen, statt ihn später ein zweites Mal zu übertragen */
+function relayTwins(unite){
+  if (relayOnly()) return;
+  ['shopping', 'todos', 'events'].forEach(function(col){
+    values(S[col]).forEach(function(l){
+      if (l.msId || l.done || !S[col][l.id] || !(l.viaRelay || (l.origin && l.origin !== DEVICE_ID))) return;
+      var t = values(S[col]).filter(function(x){
+        if (!x.msId || x.done || !sameText(x.text || x.title, l.text || l.title)) return false;
+        if (col === 'events') return x.date === l.date && (x.start || '') === (l.start || '') && (x.repeat || 'none') === (l.repeat || 'none') && Math.abs((x.updated || 0) - (l.updated || 0)) < 900000;
+        return Math.min(Math.abs((x.created || 0) - (l.updated || 0)), Math.abs((x.created || 0) - (l.created || 0))) < 900000;
+      })[0];
+      if (t) unite[col](t, l);
+    });
+  });
 }
 /* Brücke: neue iPad-Einträge reservieren, damit genau ein Gerät sie an Microsoft schickt */
 function relayClaim(){
