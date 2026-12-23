@@ -644,7 +644,7 @@ var IC = {home:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M
 function ic(n){ return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + (IC[n] || '') + '</svg>'; }
 /* ---------- Konstanten ---------- */
 /* Bei jeder neuen Version erhöhen – die App erkennt daran Updates auf GitHub */
-var APP_VERSION = '2026-12-23.4';
+var APP_VERSION = '2026-12-23.5';
 var STORE_KEY = 'familienplaner-v1';
 var FREQ_KEY = 'familienplaner-freq';
 var UI_KEY = 'familienplaner-ui';
@@ -2308,7 +2308,7 @@ function packItems(id){
   return packAll(id).filter(function(x){ return (!ppl || !x.who || ppl.indexOf(x.who) >= 0) && (!x.mod || mods.indexOf(x.mod) >= 0); });
 }
 function packCur(){ var l = packLists(); for (var i = 0; i < l.length; i++) if (l[i].id === UI.pack) return l[i]; return l[0] || null; }
-function packQty(x, p){ return x.day && p && p.nights ? Math.min(p.nights + 1, 8) + '\u00D7' : ''; }
+function packQty(x, p){ return x.day && p && p.nights ? (p.nights + 1) + '\u00D7' : ''; }
 /* Häkchen vom letzten Mal (älter als 4 Tage) zählen nicht als gepackt */
 function packCount(l){
   var d = l.filter(function(x){ return x.done; }), newest = d.reduce(function(m, x){ return Math.max(m, x.doneAt || 0); }, 0);
@@ -2418,8 +2418,8 @@ function packTrip(match){
 function openPackSetup(p, k, reset){
   var t = p ? packTpl(p) : PACK_TPL[k], trip = (!p || reset || !p.people) && t && t.nights && !(t.who === 'k') ? packTrip(p ? p.match : t.match) : null;
   var sel = p && p.people ? p.people.slice() : (t && t.who === 'k' ? kids().map(function(m){ return m.id; }) : []), nights = (p && p.nights) || (t && t.nights) || 0, mods = ((p && p.mods) || []).slice(), split = p && !p.people;
-  if (trip) { if (evMembers(trip).length) sel = evMembers(trip).map(function(m){ return m.id; }); if (isMulti(trip)) nights = Math.min(21, dayDiff(trip.date, trip.endDate)); }
-  var days = []; for (var i = 1; i <= 21; i++) days.push(i);
+  if (trip) { if (evMembers(trip).length) sel = evMembers(trip).map(function(m){ return m.id; }); if (isMulti(trip)) nights = dayDiff(trip.date, trip.endDate); }
+  var days = []; for (var i = 1; i <= Math.max(42, nights); i++) days.push(i);
   function paint(){
     $('f-kwho').innerHTML = oldBtn(S.members.map(function(m){ return '<button type="button" class="chip' + (sel.indexOf(m.id) >= 0 ? ' on' : '') + '" data-act="m-pwho" data-id="' + esc(m.id) + '">' + av(m) + esc(m.name) + '</button>'; }).join('') + '<button type="button" class="chip plain add" data-act="m-pall">' + (sel.length === S.members.length ? 'Keine' : 'Alle') + '</button>');
     if ($('f-kmod')) $('f-kmod').innerHTML = oldBtn(Object.keys(t.mods).map(function(x){ return '<button type="button" class="chip plain' + (mods.indexOf(x) >= 0 ? ' on' : '') + '" data-act="m-pmod" data-id="' + x + '">' + t.mods[x].name + '</button>'; }).join(''));
@@ -2429,7 +2429,7 @@ function openPackSetup(p, k, reset){
     (trip ? '<div class="hint" style="margin-top:-6px">Vorschlag aus dem Termin „' + esc(trip.title) + '“ ab ' + fmtShort(parse(trip.date)) + '</div>' : '') +
     field('Wer kommt mit?', '<div class="chips" id="f-kwho"></div>') +
     (t && t.mods ? field('Was habt ihr vor? (optional)', '<div class="chips" id="f-kmod"></div>') : '') +
-    (nights ? field('Wie viele Nächte?', '<select class="inp" id="f-knights">' + days.map(function(x){ return '<option value="' + x + '"' + (x === nights ? ' selected' : '') + '>' + x + (x > 1 ? ' Nächte' : ' Nacht') + '</option>'; }).join('') + '</select>') + '<div class="hint">Wäsche: ein Teil pro Tag, höchstens 8 pro Person.</div>' : '') +
+    (nights ? field('Wie viele Nächte?', '<select class="inp" id="f-knights">' + days.map(function(x){ return '<option value="' + x + '"' + (x === nights ? ' selected' : '') + '>' + x + (x > 1 ? ' Nächte' : ' Nacht') + '</option>'; }).join('') + '</select>') + '<div class="hint">Wäsche: ein Teil pro Tag und Person.</div>' : '') +
     '<div class="hint">' + (split ? 'Persönliche Sachen wandern aus der gemeinsamen Liste zu jeder Person.' : (p ? 'Eigene Ergänzungen bleiben erhalten, auch von Personen, die diesmal nicht mitkommen.' : 'Danach kannst du jede Liste frei anpassen.')) + '</div>' +
     '<div class="actions"><span class="grow"></span><button class="btn" data-act="m-cancel">Abbrechen</button><button class="btn primary" data-act="m-save">' + (reset ? 'Häkchen entfernen und starten' : (p ? 'Übernehmen' : 'Liste anlegen')) + '</button></div>', {
     'm-pwho': function(el){ flip(sel, el.getAttribute('data-id')); },
@@ -2486,7 +2486,7 @@ function openPackItem(x){
   var who = x.who || '', p = S.packs[x.list], ppl = packPeople(p);
   function chips(){ return '<button type="button" class="chip plain' + (who ? '' : ' on') + '" data-act="m-who" data-id="">' + (ppl ? 'Allgemein' : 'Alle') + '</button>' + (ppl || S.members).map(function(m){ return '<button type="button" class="chip' + (who === m.id ? ' on' : '') + '" data-act="m-who" data-id="' + esc(m.id) + '">' + av(m) + esc(m.name) + '</button>'; }).join(''); }
   openModal('<h2>Eintrag bearbeiten</h2>' + field('Was?', '<input class="inp" id="f-ptext" type="text" value="' + esc(x.text) + '">') + field(ppl ? 'Auf welche Liste?' : 'Für wen?', '<div class="chips" id="f-pwho"></div>') +
-    (p && p.nights ? '<label class="check-row"><input type="checkbox" id="f-pday"' + (x.day ? ' checked' : '') + '> Menge nach Nächten berechnen (' + Math.min(p.nights + 1, 8) + '\u00D7)</label>' : '') +
+    (p && p.nights ? '<label class="check-row"><input type="checkbox" id="f-pday"' + (x.day ? ' checked' : '') + '> Menge nach Nächten berechnen (' + (p.nights + 1) + '\u00D7)</label>' : '') +
     '<div class="actions"><button class="btn danger" data-act="m-del">Löschen</button><span class="grow"></span><button class="btn" data-act="m-cancel">Abbrechen</button><button class="btn primary" data-act="m-save">Speichern</button></div>', {
     'm-who': function(el){ who = el.getAttribute('data-id'); $('f-pwho').innerHTML = oldBtn(chips()); },
     'm-cancel': closeModal,
