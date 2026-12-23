@@ -349,6 +349,8 @@ body.dark .tag.kids{color:#c6aef0}
   .who-sel{width:92px;height:48px;font-size:14px;margin-right:6px}
   .subseg{display:-webkit-flex;display:flex;width:100%}
   .subseg button{-webkit-flex:1;flex:1;min-width:0}
+  .subseg.s3 button{padding:0 4px;font-size:14px}
+  .actions.rmain .btn{-webkit-flex:1 1 40%;flex:1 1 40%}
   body.standalone header{padding-top:40px}
   .bd-next .big{font-size:34px}
   #tabs .ti{font-size:22px}
@@ -471,6 +473,52 @@ body.dark .fwork.home{background:#1d3024}body.dark .fwork.off{background:#3a2d17
 .stx{-webkit-flex:1;flex:1;min-width:0}
 .tcols{display:-webkit-flex;display:flex}.tcol{-webkit-flex:1 1 0px;flex:1 1 0px;min-width:0}.tcol + .tcol{margin-left:12px}
 .tcard{margin-bottom:12px}
+/* Zutaten-Auswahl, Rezepte */
+.pick{width:100%;text-align:left;padding:8px 12px;font-size:17px;color:var(--muted)}
+.pbox{width:28px;height:28px;border:2px solid var(--ph);border-radius:8px;background:var(--input);color:transparent;text-align:center;line-height:24px;font-weight:700;margin-right:12px;-webkit-flex:none;flex:none}
+.pick.on{color:var(--ink)}.pick.on .pbox{background:var(--accent);border-color:var(--accent);color:#fff}
+body.dark .pick.on .pbox{color:#0d1626}
+.ptxt{-webkit-flex:1;flex:1;min-width:0}.ptxt small{display:block;font-size:13px;color:var(--muted)}
+.phave{font-size:13px;margin-left:8px;-webkit-flex:none;flex:none}.pick.on .phave{display:none}
+.linkbtn{border:0;background:none;color:var(--accent);font-size:16px;font-weight:600;padding:8px 0;margin:-4px 0 8px;min-height:40px;text-align:left}
+.rlist{margin:0 0 10px;padding-left:26px;font-size:18px;line-height:1.4}.rlist li{margin-bottom:7px}
+.pdays{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -3px 8px}
+.pday{width:-webkit-calc(25% - 6px);width:calc(25% - 6px);margin:3px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 6px;text-align:center;min-width:0;min-height:56px}
+.pday b{display:block;font-size:15px}.pday small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pday.on{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+/* Stundenplan */
+.chip.add{border-style:dashed}
+.pal .chip{min-height:36px;font-size:14px;margin:0 6px 6px 0}
+.stgrid{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.strow{display:-webkit-flex;display:flex;border-bottom:1px solid var(--line)}.strow:last-child{border-bottom:0}
+.stt{width:58px;-webkit-flex:none;flex:none;text-align:center;font-size:12px;line-height:1.25;color:var(--muted);padding:6px 0}
+.stt b{display:block;font-size:15px;color:var(--ink)}
+.stc{-webkit-flex:1 1 0px;flex:1 1 0px;min-width:0;border-left:1px solid var(--line);padding:4px;min-height:60px;display:-webkit-flex;display:flex}
+.stc > span{-webkit-flex:1;flex:1;min-width:0;border-left:3px solid;border-radius:6px;padding:5px;font-size:15px;font-weight:600;line-height:1.2;overflow:hidden;word-wrap:break-word;-webkit-hyphens:manual;hyphens:manual}
+.stc > span.live{box-shadow:inset 0 0 0 2px var(--accent)}
+.stc > i{margin:auto;font-style:normal;font-size:22px;color:var(--ph)}
+.stc.now{background:var(--soft)}
+.sthead{background:var(--mhead)}.sthead .stc,.sthead .stt{min-height:0;padding:8px 0;display:block;text-align:center;font-weight:700;font-size:15px}
+.sthead .stc.now{background:var(--accent);color:#fff}body.dark .sthead .stc.now{color:#0d1626}
+.tmrow{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:8px}.tmrow b{width:34px;-webkit-flex:none;flex:none}.tmrow span{margin:0 8px;color:var(--muted)}.tmrow .inp{-webkit-flex:1;flex:1;min-width:0}
+.subl{display:block;font-size:14px;color:var(--muted);line-height:1.35}
+/* Medizin */
+.medcard{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;font-size:16px;line-height:1.35}
+.medcard .av{width:34px;height:34px;margin-right:12px;font-size:13px}.medcard .mt{-webkit-flex:1;flex:1;min-width:0}.medcard .mt b{font-size:17px}.medcard small{font-size:14px;color:var(--muted)}.medcard .btn{margin-left:10px;-webkit-flex:none;flex:none}
+.mago{color:var(--muted)}
+.mbad{color:var(--danger);font-weight:600}
+.mday{font-size:14px;font-weight:600;color:var(--muted);margin:10px 4px 6px}
+.set-row.med{min-height:50px;padding:8px 12px}.set-row.med .av{margin-right:10px}.mtime{width:52px;-webkit-flex:none;flex:none;color:var(--muted);font-size:15px}
+.alertbar.warn{border-color:var(--danger);color:var(--danger);font-weight:600;font-size:15px;line-height:1.4}
+.row2 > .field.nar{-webkit-flex:none;flex:none;width:120px}
+@media (max-width:560px){
+  .stt{width:42px;font-size:11px}
+  .stc{padding:2px;min-height:52px}
+  .stc > span{font-size:12px;letter-spacing:-.2px;padding:5px 2px 4px 4px;border-left-width:3px}
+  .row2 > .field.nar{width:104px}
+  .fday{width:40px}
+}
+.stbar{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin:0 0 8px}.stbar span{-webkit-flex:1;flex:1;font-size:14px;color:var(--muted)}
 /* Einkauf: Bereiche */
 .edit{width:44px;height:44px;border:0;background:none;font-size:18px;color:var(--ph);-webkit-flex:none;flex:none}
 .cat-title{font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:14px 4px 6px;font-weight:700}
@@ -524,6 +572,10 @@ body.dark .fwork.home{background:#1d3024}body.dark .fwork.off{background:#3a2d17
 
     <section id="v-meal" class="view">
       <div class="toolbar">
+        <div class="seg subseg"><button data-act="sub" data-k="mealSub" data-sub="plan" id="segPlan">Wochenplan</button><button data-act="sub" data-k="mealSub" data-sub="rec" id="segRec">&#128214; Rezepte</button></div>
+      </div>
+      <div id="planPane">
+      <div class="toolbar">
         <button class="nav-btn" data-act="meal-prev" aria-label="Zurück">&#8249;</button>
         <div class="range" id="mealRange"></div>
         <button class="nav-btn" data-act="meal-next" aria-label="Weiter">&#8250;</button>
@@ -531,6 +583,11 @@ body.dark .fwork.home{background:#1d3024}body.dark .fwork.off{background:#3a2d17
         <button class="btn push" data-act="meal-shop">&#128722; Woche einkaufen</button>
       </div>
       <div id="mealBody"></div>
+      </div>
+      <div id="recPane" style="display:none">
+        <div class="add-row"><input id="recSearch" type="text" placeholder="Rezept oder Zutat suchen" autocomplete="off" autocorrect="off"><button class="btn primary" data-act="rec-new">Neu</button></div>
+        <div id="recBody"></div>
+      </div>
     </section>
 
     <section id="v-notes" class="view">
@@ -548,7 +605,12 @@ body.dark .fwork.home{background:#1d3024}body.dark .fwork.off{background:#3a2d17
       </div>
     </section>
 
-    <section id="v-bday" class="view">
+    <section id="v-more" class="view">
+      <div class="toolbar">
+        <div class="seg subseg s3"><button data-act="sub" data-k="moreSub" data-sub="school" id="segSchool">Stundenplan</button><button data-act="sub" data-k="moreSub" data-sub="med" id="segMed">Medizin</button><button data-act="sub" data-k="moreSub" data-sub="bday" id="segBday">Geburtstage</button></div>
+      </div>
+      <div id="schoolBody"></div>
+      <div id="medPane"><div id="medSync" class="medsync"></div><div id="medBody"></div></div>
       <div id="bdayBody"></div>
     </section>
   </main>
@@ -559,7 +621,7 @@ body.dark .fwork.home{background:#1d3024}body.dark .fwork.off{background:#3a2d17
     <button data-act="tab" data-tab="shop"><span class="ti">&#128722;</span>Einkauf</button>
     <button data-act="tab" data-tab="meal"><span class="ti">&#127869;</span>Essen</button>
     <button data-act="tab" data-tab="notes"><span class="ti">&#128221;</span><span class="tl-long">Notizen &amp; ToDo</span><span class="tl-short">Notiz/ToDo</span></button>
-    <button data-act="tab" data-tab="bday"><span class="ti">&#127874;</span><span class="tl-long">Geburtstage</span><span class="tl-short">Geburtst.</span></button>
+    <button data-act="tab" data-tab="more"><span class="ti">&#128203;</span>Mehr</button>
   </nav>
 </div>
 
@@ -586,11 +648,11 @@ function fixEmoji(root){
 }
 /* ---------- Konstanten ---------- */
 /* Bei jeder neuen Version erhöhen – die App erkennt daran Updates auf GitHub */
-var APP_VERSION = '2026-12-22.1';
+var APP_VERSION = '2026-12-23.1';
 var STORE_KEY = 'familienplaner-v1';
 var FREQ_KEY = 'familienplaner-freq';
 var UI_KEY = 'familienplaner-ui';
-var COLS = ['events', 'shopping', 'meals', 'notes', 'work', 'birthdays', 'todos'];
+var COLS = ['events', 'shopping', 'meals', 'notes', 'work', 'birthdays', 'todos', 'recipes', 'meds', 'school'];
 var GONE_COLS = {work:1, meals:1, birthdays:1};
 var TRASH = [['paper','Papier','#2f6fdc'], ['rest','Restmüll','#59606b'], ['bio','Biomüll','#8a5a2b'], ['yellow','Gelbe Tonne','#e0b400']];
 function defaultExtra(){
@@ -655,8 +717,8 @@ var FERIEN = [
 ];
 
 /* ---------- Zustand ---------- */
-var S = {members: clone(DEFAULT_MEMBERS), pattern: {}, extra: defaultExtra(), events:{}, shopping:{}, meals:{}, notes:{}, work:{}, birthdays:{}, todos:{}, gone:{}, alias:{}};
-var UI = {notesSub:'notes', tab:'today', calMode:'week', calRef:today(), mealRef:today(), filter:[]};
+var S = {members: clone(DEFAULT_MEMBERS), pattern: {}, extra: defaultExtra(), events:{}, shopping:{}, meals:{}, notes:{}, work:{}, birthdays:{}, todos:{}, recipes:{}, meds:{}, school:{}, gone:{}, alias:{}};
+var UI = {notesSub:'notes', mealSub:'plan', moreSub:'school', kid:'', tab:'today', calMode:'week', calRef:today(), mealRef:today(), filter:[]};
 var PREFS = {theme:'auto', big:false, wall:OLD_IOS, hol:true, ferien:true, karneval:true};
 var db = null;
 var syncState = 'connecting';
@@ -705,18 +767,18 @@ function batch(fn){
   try { fn(); } finally { batchDepth--; if (!batchDepth && batchDirty) { batchDirty = false; render(); } }
 }
 /* Papierkorb (pro Gerät): auch was auf einem anderen Gerät gelöscht wurde, lässt sich hier zurückholen */
-var BIN_KEY = 'familienplaner-bin', BIN_COLS = {events:'Termin', notes:'Notiz', todos:'ToDo', birthdays:'Geburtstag', shopping:'Einkauf'};
+var BIN_KEY = 'familienplaner-bin', BIN_COLS = {events:'Termin', notes:'Notiz', todos:'ToDo', birthdays:'Geburtstag', shopping:'Einkauf', recipes:'Rezept', meds:'Medizin'};
 function loadBin(){ try { var b = JSON.parse(localStorage.getItem(BIN_KEY) || '[]'); return Array.isArray(b) ? b : []; } catch (e) { return []; } }
 function saveBin(b){ try { localStorage.setItem(BIN_KEY, JSON.stringify(b)); } catch (e) {} }
 function binAdd(col, item){
-  if (!BIN_COLS[col] || !item || !(item.title || item.text || item.name) || (col === 'shopping' && item.done)) return;
+  if (!BIN_COLS[col] || !item || item.def || !(item.title || item.text || item.name) || (col === 'shopping' && item.done)) return;
   var now = Date.now();
   var b = loadBin().filter(function(x){ return x && x.item && !(x.col === col && x.item.id === item.id) && now - x.t < 30 * 86400000; });
   b.unshift({col:col, item:clone(item), t:now});
   saveBin(b.slice(0, 80));
 }
 function restoreItem(col, old){
-  var o = clone(old), pre = {events:'e', shopping:'s', notes:'n', todos:'t', birthdays:'b'}[col];
+  var o = clone(old), pre = {events:'e', shopping:'s', notes:'n', todos:'t', birthdays:'b', recipes:'r', meds:'d'}[col];
   ['msId','msMod','msSync','msSkip','msReadOnly','msSeen','origin','viaRelay','claim','relayEdit'].forEach(function(k){ delete o[k]; });
   if (pre) o.id = uid(pre);
   saveBin(loadBin().filter(function(x){ return !(x.col === col && x.item.id === old.id); }));
@@ -767,13 +829,15 @@ function loadCache(){
     /* ganz neue Geräte brauchen keine Neuigkeiten */
     UI.seen = u.seen || (raw ? '' : APP_VERSION);
     if (u.tab) UI.tab = u.tab;
+    if (UI.tab === 'bday') { UI.tab = 'more'; UI.moreSub = 'bday'; }
+    ['mealSub', 'moreSub', 'kid'].forEach(function(k){ if (typeof u[k] === 'string' && u[k]) UI[k] = u[k]; });
     if (u.calMode) UI.calMode = u.calMode;
     if (u.notesSub === 'todo' || u.notesSub === 'notes') UI.notesSub = u.notesSub;
     if (Array.isArray(u.filter)) UI.filter = u.filter;
     if (u.prefs && typeof u.prefs === 'object') Object.keys(PREFS).forEach(function(k){ if (k in u.prefs) PREFS[k] = u.prefs[k]; });
   } catch (e) {}
 }
-function saveUI(){ try { localStorage.setItem(UI_KEY, JSON.stringify({tab:UI.tab, calMode:UI.calMode, filter:UI.filter, prefs:PREFS, notesSub:UI.notesSub, seen:UI.seen})); } catch (e) {} }
+function saveUI(){ try { localStorage.setItem(UI_KEY, JSON.stringify({tab:UI.tab, calMode:UI.calMode, filter:UI.filter, prefs:PREFS, notesSub:UI.notesSub, mealSub:UI.mealSub, moreSub:UI.moreSub, kid:UI.kid, seen:UI.seen})); } catch (e) {} }
 
 /* ---------- Feiertage NRW & Schulferien ---------- */
 var holCache = {};
@@ -1031,6 +1095,18 @@ function setSync(state){
   }
   el.textContent = m[0];
   el.className = m[1];
+  medSyncNote();
+}
+function medView(){ return UI.tab === 'more' && UI.moreSub === 'med'; }
+/* Beim Öffnen der Medizin-Seite sofort abgleichen */
+function medFresh(){
+  if (!medView()) return;
+  if (MS.active && Date.now() - (MS.lastFull || 0) > 4000) msSync(false, false);
+  relaySchedule(100);
+}
+function medSyncNote(){
+  var bad = /^(stale|error|ms-login|ms-error|rl-error)$/.test(syncState);
+  $('medSync').innerHTML = bad ? '<div class="alertbar warn">\u26A0\uFE0F Gerade kein Abgleich – auf einem anderen Gerät könnte schon etwas eingetragen sein.</div>' : '';
 }
 function connect(){
   var tries = 0;
@@ -1226,21 +1302,26 @@ function render(){
   var t = today();
   $('todayLine').textContent = narrow() ? DOW[t.getDay()] + ', ' + t.getDate() + '. ' + MON[t.getMonth()] + ' · KW ' + isoWeek(t) : fmtLong(t) + ' ' + t.getFullYear() + ' · KW ' + isoWeek(t);
   applyTheme();
-  var titles = {today:'Familienplaner', cal:'Kalender', shop:'Einkaufsliste', meal:'Essensplan', notes:'Notizen & ToDo', bday:'Geburtstage'};
+  var titles = {today:'Familienplaner', cal:'Kalender', shop:'Einkaufsliste', meal:UI.mealSub === 'rec' ? 'Rezepte' : 'Essensplan', notes:'Notizen & ToDo', more:{school:'Stundenplan', med:'Medizin', bday:'Geburtstage'}[UI.moreSub] || 'Mehr'};
   if (!titles[UI.tab]) UI.tab = 'today';
   $('viewTitle').textContent = titles[UI.tab];
-  ['today','cal','shop','meal','notes','bday'].forEach(function(k){
+  ['today','cal','shop','meal','notes','more'].forEach(function(k){
     $('v-' + k).className = 'view' + (UI.tab === k ? ' active' : '');
   });
   var tb = document.querySelectorAll('#tabs button');
   for (var i = 0; i < tb.length; i++) tb[i].className = tb[i].getAttribute('data-tab') === UI.tab ? 'on' : '';
-  $('fab').className = 'fab' + (UI.tab === 'meal' || UI.tab === 'shop' || (UI.tab === 'cal' && UI.calMode === 'fam') || UI.tab === 'bday' || (UI.tab === 'notes' && UI.notesSub === 'todo') ? ' hidden' : '');
+  $('fab').className = 'fab' + ((UI.tab === 'meal' && UI.mealSub !== 'rec') || UI.tab === 'shop' || (UI.tab === 'cal' && UI.calMode === 'fam') || (UI.tab === 'more' && UI.moreSub !== 'med') || (UI.tab === 'notes' && UI.notesSub === 'todo') ? ' hidden' : '');
   var tc = $('themeColor'); if (tc) tc.setAttribute('content', isDark() ? '#0d1626' : '#edf3fa');
   if (UI.tab === 'today') renderToday();
   else if (UI.tab === 'cal') renderCal();
   else if (UI.tab === 'shop') renderShop();
-  else if (UI.tab === 'meal') renderMeals();
-  else if (UI.tab === 'bday') renderBirthdays();
+  else if (UI.tab === 'meal') {
+    var rec = UI.mealSub === 'rec';
+    $('segPlan').className = rec ? '' : 'on'; $('segRec').className = rec ? 'on' : '';
+    $('planPane').style.display = rec ? 'none' : ''; $('recPane').style.display = rec ? '' : 'none';
+    if (rec) renderRecipes(); else renderMeals();
+  }
+  else if (UI.tab === 'more') renderMore();
   else renderNotes();
   fixEmoji($('app'));
 }
@@ -1260,7 +1341,7 @@ function trashAlert(tm, hr){
   return '<div class="alertbar">\uD83D\uDDD1 <b>Heute rausstellen:</b> ' + l.map(function(x){ return '<span class="tag trash"><i style="background:' + x[2] + '"></i>' + x[1] + '</span>'; }).join('') + '</div>';
 }
 /* Kurze Übersicht nach einem Update – einmal pro Gerät */
-var NEWS = ['<b>Kalender → Familie:</b> die Woche mit einer Spalte pro Person', '<b>Rückgängig</b> nach dem Löschen, dazu ein Papierkorb in den Einstellungen', '<b>Suche</b> (Lupe oben) über Termine, Essen, Notizen und ToDos', '<b>Einkauf:</b> „2 l Milch, Eier, Brot“ in einem Rutsch eintragen', '<b>Essen:</b> bekannte Gerichte samt Zutaten antippen, ganze Woche einkaufen', '<b>Serien:</b> nur einen einzelnen Tag ändern'];
+var NEWS = ['<b>Essen → Rezepte:</b> Gerichte mit Zutaten und Ablauf ablegen und einplanen', '<b>Einkaufen:</b> vorher auswählen, welche Zutaten schon da sind', '<b>Mehr → Stundenplan:</b> für jedes Kind, auch auf der Heute-Seite', '<b>Mehr → Medizin:</b> wer hat wann was bekommen', 'Die <b>Geburtstage</b> findest du jetzt auch unter „Mehr“'];
 function newsCard(){
   if (UI.seen === APP_VERSION) return '';
   return '<div class="tcard news"><h3>Neu in dieser Version</h3><ul>' + NEWS.map(function(n){ return '<li>' + n + '</li>'; }).join('') + '</ul><button class="btn primary" data-act="news-ok">Alles klar</button></div>';
@@ -1278,6 +1359,16 @@ function renderToday(){
   function evs(d){ var l = eventsOn(d, false); return l.length ? l.map(function(ev){ return evChip(ev, d, d === ds ? nowT : ''); }).join('') : '<span class="empty">Keine Termine</span>'; }
   add(2 + eventsOn(ds, false).length, tcard('Heute', 'cal', evs(ds)));
   add(3 + eventsOn(tm, false).length, tcard('Morgen · ' + DOW_LONG[tmD.getDay()], 'cal', dayTags(tm) + evs(tm)));
+  /* Schule: heute bis Schulschluss, danach schon der nächste Tag */
+  var scEnd = kids().map(function(m){ var x = schoolOn(m.id, ds); return x ? x.to : ''; }).sort().pop() || '';
+  var scC = scEnd > nowT ? schoolCard(ds, 'Schule heute') : schoolCard(tm, 'Schule morgen');
+  if (scC) add(scC[0], scC[1]);
+  /* Medizin nur, wenn in den letzten 24 Stunden etwas gegeben wurde */
+  var mc = medCurrent(24);
+  if (mc.length) add(1 + mc.length * 1.6, tcard('Medizin', 'med', mc.map(function(c){
+    var m = member(c.last.who), st = medStatus(c);
+    return '<div class="twork" data-act="tab" data-tab="med">' + (m ? av(m) : '') + '<span>' + esc(c.last.name) + ' · ' + medWhen(c.ts) + (st ? '<small class="subl">' + st + '</small>' : '') + '</span></div>';
+  }).join('')));
   var soon = [];
   for (var sd = 2; sd < 8; sd++) (function(){
     var dd = addDays(t, sd), x = ymd(dd);
@@ -1373,6 +1464,7 @@ function renderWeek(){
 /* Familien-Ansicht: Zeilen = Tage, Spalten = Personen (wie der Planer an der Wand) */
 function shortT(t){ return String(t || '').replace(/^0/, '').replace(/:00$/, ''); }
 function renderFam(){
+  var sco;
   var ws = weekStart(UI.calRef), td = ymd(today());
   var cols = S.members.filter(function(m){ return !UI.filter.length || UI.filter.indexOf(m.id) >= 0; });
   setHtml($('calRange'), esc(rangeText(ws, addDays(ws, 6))) + '<small>KW ' + isoWeek(ws) + '</small>');
@@ -1392,6 +1484,7 @@ function renderFam(){
         var w = m.adult ? workFor(m.id, ds) : (S.work[ds] && S.work[ds][m.id]), s = w && WORK[w.s] && (m.adult || w.s === 'sick') ? w.s : '';
         return '<div class="fcell" data-act="fam-add" data-date="' + ds + '" data-id="' + esc(m.id) + '" style="border-top-color:' + safeColor(m.color) + '">' +
           (s ? '<div class="fwork ' + s + '" data-act="work-edit" data-date="' + ds + '">' + WORK[s].icon + ' ' + ((s === 'office' || s === 'home') && w.from ? esc(shortT(w.from) + (w.to ? '–' + shortT(w.to) : '')) : (WORK[s].short || WORK[s].label)) + '</div>' : '') +
+          (!m.adult && !s && (sco = schoolOn(m.id, ds)) ? '<div class="fwork" data-act="tab" data-tab="school">\uD83C\uDF92 ' + shortT(sco.from) + '–' + shortT(sco.to) + '</div>' : '') +
           (per[m.id] || []).map(function(ev){ return famEv(ev, ds, m.color, false); }).join('') + '</div>';
       }).join('') + '</div></div></div>';
   }
@@ -1468,13 +1561,15 @@ function loadFreq(){ try { return JSON.parse(localStorage.getItem(FREQ_KEY) || '
 function bumpFreq(text){ try { var f = loadFreq(); f[text] = (f[text] || 0) + 1; localStorage.setItem(FREQ_KEY, JSON.stringify(f)); } catch (e) {} }
 /* „2 l Milch“, „Mehl 500 g“, „3x Joghurt“ -> Menge und Artikel trennen */
 var UNITS = 'kg|g|mg|l|ml|cl|liter|stück|stk|st|pack|packung|packungen|pck|päckchen|dose|dosen|flasche|flaschen|glas|gläser|becher|bund|beutel|tüte|tüten|tafel|tafeln|kiste|kisten|kasten|netz|rolle|rollen|el|tl|scheibe|scheiben|zehe|zehen|prise|prisen';
-var QTY_A = new RegExp('^(\\d+(?:[.,/]\\d+)?)\\s*(x|' + UNITS + ')\\.?\\s+(.+)$', 'i'), QTY_B = new RegExp('^(.+?)\\s+(\\d+(?:[.,/]\\d+)?)\\s*(x|' + UNITS + ')\\.?$', 'i');
+var QNUM = '(?:ca\\.?\\s*)?(?:\\d*\\s?[½¼¾⅓⅔]|\\d+(?:[.,/]\\d+)?(?:\\s?[-–]\\s?\\d+(?:[.,]\\d+)?)?)';
+var QTY_C = new RegExp('^(' + QNUM + ')\\s+([^\\d].*)$');
+var QTY_A = new RegExp('^(' + QNUM + ')\\s*(x|' + UNITS + ')\\.?\\s+(.+)$', 'i'), QTY_B = new RegExp('^(.+?)\\s+(\\d+(?:[.,/]\\d+)?)\\s*(x|' + UNITS + ')\\.?$', 'i');
 function parseItem(t){
   t = String(t || '').trim();
   var m = t.match(QTY_A);
   if (m) return {text:m[3], qty:m[1] + (/^x$/i.test(m[2]) ? '' : ' ' + m[2])};
   if ((m = t.match(QTY_B))) return {text:m[1], qty:m[2] + (/^x$/i.test(m[3]) ? '' : ' ' + m[3])};
-  if ((m = t.match(/^(\d+(?:[.,\/]\d+)?)\s+([^\d].*)$/))) return {text:m[2], qty:m[1]};
+  if ((m = t.match(QTY_C))) return {text:m[2], qty:m[1]};
   return {text:t, qty:''};
 }
 /* „Milch, Eier, 1,5 l Saft“ -> drei Einträge (Komma in Zahlen bleibt) */
@@ -1519,11 +1614,425 @@ function shopCats(){
 }
 /* Zutaten der angezeigten Woche (ab heute) auf die Einkaufsliste */
 function weekToShop(){
-  var ws = weekStart(UI.mealRef), td = ymd(today()), lines = [];
-  for (var i = 0; i < 7; i++) { var ds = ymd(addDays(ws, i)), m = S.meals[ds]; if (m && ds >= td) Object.keys(SLOTS).forEach(function(sl){ if (m[sl] && m[sl].ingr) lines = lines.concat(splitItems(m[sl].ingr)); }); }
-  if (!lines.length) { toast('Für die kommenden Tage dieser Woche sind keine Zutaten eingetragen.'); return; }
-  var n = addShopLines(lines);
-  toast(n ? n + (n > 1 ? ' Zutaten' : ' Zutat') + ' auf die Einkaufsliste gesetzt' : 'Alles steht schon auf der Liste');
+  var ws = weekStart(UI.mealRef), td = ymd(today()), l = [];
+  for (var i = 0; i < 7; i++) { var ds = ymd(addDays(ws, i)), m = S.meals[ds]; if (m && ds >= td) Object.keys(SLOTS).forEach(function(sl){ if (m[sl] && m[sl].ingr) l.push({from:m[sl].text, ingr:m[sl].ingr}); }); }
+  if (!l.length) { toast('Für die kommenden Tage dieser Woche sind keine Zutaten eingetragen.'); return; }
+  openPick(l);
+}
+/* Zutaten: eine pro Zeile (Komma nur bei einzeiligem Text als Trenner) */
+function ingrLines(s){
+  var l = String(s || '').split('\n').map(function(x){ return x.replace(/^\s*[-•*–·]\s*/, '').trim(); }).filter(Boolean);
+  return l.length === 1 ? splitItems(l[0]) : l;
+}
+function addQty(a, b){
+  if (!a || !b) return a || b || '';
+  var re = /^(\d+(?:[.,]\d+)?)\s*([^\d]*)$/, x = a.match(re), y = b.match(re);
+  if (x && y && x[2].toLowerCase() === y[2].toLowerCase()) return String(Math.round((parseFloat(x[1].replace(',', '.')) + parseFloat(y[1].replace(',', '.'))) * 100) / 100).replace('.', ',') + (x[2] ? ' ' + x[2] : '');
+  return (a + ' + ' + b).substr(0, 24);
+}
+/* Auswahl vor dem Einkaufen: was fehlt, was ist schon da? */
+function openPick(list, back){
+  var items = [], by = {}, onList = {};
+  openItems().forEach(function(x){ onList['_' + str(x.text).toLowerCase()] = x; });
+  list.forEach(function(d){ ingrLines(d.ingr).forEach(function(line){
+    var p = parseItem(line), k = '_' + p.text.toLowerCase(), it = by[k];
+    if (!it) { it = by[k] = {text:p.text, qty:p.qty, from:[], have:onList[k]}; it.on = !it.have; items.push(it); }
+    else it.qty = addQty(it.qty, p.qty);
+    if (d.from && it.from.indexOf(d.from) < 0) it.from.push(d.from);
+  }); });
+  if (!items.length) { toast('Keine Zutaten eingetragen.'); return; }
+  function count(){ return items.filter(function(x){ return x.on; }).length; }
+  function label(){ var n = count(); return n ? n + (n > 1 ? ' Zutaten' : ' Zutat') + ' auf die Einkaufsliste' : 'Alles schon da'; }
+  function paint(){
+    items.forEach(function(x, i){ $('pk' + i).className = 'item pick' + (x.on ? ' on' : ''); $('pk' + i).setAttribute('aria-pressed', x.on ? 'true' : 'false'); });
+    $('pk-go').textContent = label();
+  }
+  openModal('<h2>Was fehlt noch?</h2><div class="hint" style="margin-top:-6px">Tippe an, was schon zu Hause ist. Nur Abgehaktes kommt auf die Einkaufsliste.</div>' +
+    items.map(function(x, i){
+      return '<button type="button" id="pk' + i + '" class="item pick" data-act="m-pick" data-i="' + i + '"><span class="pbox">\u2713</span><span class="ptxt">' + esc(x.text) + (x.qty ? '<span class="qtyl">' + esc(x.qty) + '</span>' : '') +
+        (list.length > 1 && x.from.length ? '<small>' + esc(x.from.join(', ')) + '</small>' : '') + '</span><span class="phave">' + (x.have ? 'steht auf der Liste' : 'schon da') + '</span></button>';
+    }).join('') +
+    '<div class="actions"><button class="btn" data-act="m-none">Alle abwählen</button><span class="grow"></span><button class="btn" data-act="m-cancel">Abbrechen</button><button class="btn primary" id="pk-go" data-act="m-go"></button></div>', {
+    'm-pick': function(el){ var x = items[+el.getAttribute('data-i')]; x.on = !x.on; paint(); },
+    'm-none': function(){ items.forEach(function(x){ x.on = false; }); paint(); },
+    'm-cancel': closeModal,
+    'm-go': function(){
+      var n = count();
+      batch(function(){ items.forEach(function(x){
+        if (!x.on) return;
+        var cur = openItems().filter(function(o){ return str(o.text).toLowerCase() === x.text.toLowerCase(); })[0];
+        if (cur) { if (x.qty) { var u = clone(cur); u.qty = addQty(cur.qty, x.qty); put('shopping', u); } }
+        else addShop(x.text, x.qty, true);
+      }); });
+      closeModal();
+      toast(n ? n + (n > 1 ? ' Zutaten' : ' Zutat') + ' auf die Einkaufsliste gesetzt' : 'Nichts hinzugefügt');
+    }
+  }, paint);
+}
+
+/* ---------- Rezepte ---------- */
+function recipeList(){ return values(S.recipes).filter(function(r){ return r && r.name; }); }
+function recipeFor(m){
+  if (!m || !m.text) return null;
+  var low = str(m.text).trim().toLowerCase(), byName = recipeList().filter(function(r){ return r.name.trim().toLowerCase() === low; })[0];
+  return byName || null;
+}
+function stepLines(s){ return String(s || '').split('\n').map(function(x){ return x.replace(/^\s*(?:[-•*–·]|\d{1,2}[.)])\s*/, '').trim(); }).filter(Boolean); }
+/* Wann gab es das zuletzt? */
+function lastCooked(name){
+  var low = name.trim().toLowerCase(), td = ymd(today()), out = {last:'', next:'', n:0};
+  Object.keys(S.meals).forEach(function(ds){ Object.keys(SLOTS).forEach(function(sl){
+    var x = S.meals[ds] && S.meals[ds][sl]; if (!x || str(x.text).trim().toLowerCase() !== low) return;
+    out.n++;
+    if (ds <= td) { if (ds > out.last) out.last = ds; } else if (!out.next || ds < out.next) out.next = ds;
+  }); });
+  return out;
+}
+function suggestDishes(){
+  var seen = {}, past = pastDishes(), cnt = {};
+  past.forEach(function(x){ cnt['_' + x.text.toLowerCase()] = x.n; });
+  var rec = recipeList().map(function(r){ var k = '_' + r.name.trim().toLowerCase(); seen[k] = 1; return {text:r.name.trim(), ingr:str(r.ingr), rid:r.id, n:cnt[k] || 0}; }).sort(function(a, b){ return b.n - a.n || a.text.localeCompare(b.text); });
+  return rec.concat(past.filter(function(x){ return !seen['_' + x.text.toLowerCase()]; }));
+}
+function renderRecipes(){
+  var all = recipeList(), q = $('recSearch').value.trim().toLowerCase();
+  if (!all.length) {
+    var n = pastDishes().length;
+    setHtml($('recBody'), '<div class="empty-state">Noch keine Rezepte.<br>Der Name genügt – Zutaten und Ablauf sind freiwillig.' + (n ? '<br><br><button class="btn" data-act="rec-import">' + (n > 1 ? n + ' Gerichte' : '1 Gericht') + ' aus dem Essensplan übernehmen</button>' : '') + '</div>');
+    return;
+  }
+  var l = all.filter(function(r){ return !q || (r.name + ' ' + str(r.ingr)).toLowerCase().indexOf(q) >= 0; }).sort(function(a, b){ return a.name.localeCompare(b.name); });
+  setHtml($('recBody'), l.length ? '<div class="set-list">' + l.map(function(r){
+    var c = lastCooked(r.name), a = ingrLines(r.ingr).length, s = stepLines(r.steps).length, info = [];
+    if (a) info.push(a + (a > 1 ? ' Zutaten' : ' Zutat'));
+    if (s) info.push(s + (s > 1 ? ' Schritte' : ' Schritt'));
+    if (c.next) info.push('geplant ' + DOW[parse(c.next).getDay()] + ' ' + fmtShort(parse(c.next)));
+    else if (c.last) info.push('zuletzt ' + fmtShort(parse(c.last)));
+    return '<button class="set-row" data-act="rec-open" data-id="' + esc(r.id) + '"><span class="st">' + esc(r.name) + (info.length ? '<small>' + info.join(' · ') + '</small>' : '') + '</span><span class="chev">›</span></button>';
+  }).join('') + '</div>' : '<div class="empty-state">Kein passendes Rezept.</div>');
+}
+$('recSearch').addEventListener('input', function(){ renderRecipes(); });
+function importDishes(){
+  var l = pastDishes();
+  batch(function(){ l.forEach(function(x){ var id = 'r' + hash53(x.text.toLowerCase()); if (!S.recipes[id]) put('recipes', {id:id, name:x.text, ingr:x.ingr || '', steps:''}); }); });
+  toast(l.length + (l.length > 1 ? ' Rezepte' : ' Rezept') + ' übernommen');
+}
+function openRecipe(id){
+  var r = S.recipes[id]; if (!r) return;
+  var ing = ingrLines(r.ingr), st = stepLines(r.steps);
+  openModal('<h2>' + esc(r.name) + '</h2>' +
+    (ing.length ? '<h4>Zutaten</h4><ul class="rlist">' + ing.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
+    (st.length ? '<h4>So geht’s</h4><ol class="rlist">' + st.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' : '') +
+    (!ing.length && !st.length ? '<div class="hint" style="margin:0">Noch ohne Zutaten und Ablauf – über „Bearbeiten“ ergänzen.</div>' : '') +
+    '<div class="actions rmain"><button class="btn primary" data-act="m-plan">In den Essensplan</button>' + (ing.length ? '<button class="btn" data-act="m-buy">Zutaten einkaufen</button>' : '') + '</div>' +
+    '<div class="actions"><button class="btn" data-act="m-edit">Bearbeiten</button><span class="grow"></span><button class="btn" data-act="m-cancel">Schließen</button></div>', {
+    'm-plan': function(){ openPlan(r.id); },
+    'm-buy': function(){ openPick([{from:r.name, ingr:r.ingr}]); },
+    'm-edit': function(){ openRecipeEdit(r.id); },
+    'm-cancel': closeModal
+  });
+}
+function openRecipeEdit(id){
+  var r = id ? S.recipes[id] : null, e = r || {name:'', ingr:'', steps:''};
+  openModal('<h2>' + (r ? 'Rezept bearbeiten' : 'Neues Rezept') + '</h2>' +
+    field('Gericht', '<input class="inp" id="f-rname" type="text" value="' + esc(e.name) + '" placeholder="z. B. Kartoffelsuppe">') +
+    field('Zutaten (optional)', '<textarea class="inp" id="f-ringr" placeholder="Eine pro Zeile, z. B. 500 g Kartoffeln">' + esc(e.ingr) + '</textarea>') +
+    field('Ablauf in Stichpunkten (optional)', '<textarea class="inp" id="f-rsteps" placeholder="Ein Schritt pro Zeile">' + esc(e.steps) + '</textarea>') +
+    '<div class="actions">' + (r ? '<button class="btn danger" data-act="m-del">Löschen</button>' : '') + '<span class="grow"></span><button class="btn" data-act="m-cancel">Abbrechen</button><button class="btn primary" data-act="m-save">Speichern</button></div>', {
+    'm-cancel': closeModal,
+    'm-del': function(){ closeModal(); delUndo('recipes', [r.id], 'Rezept gelöscht'); },
+    'm-save': function(){
+      var name = $('f-rname').value.trim(), low = name.toLowerCase();
+      if (!name) { toast('Bitte einen Namen eingeben.'); return; }
+      if (recipeList().some(function(x){ return x.name.trim().toLowerCase() === low && (!r || x.id !== r.id); })) { toast('Ein Rezept mit diesem Namen gibt es schon.'); return; }
+      var o = {id:r ? r.id : uid('r'), name:name, ingr:$('f-ringr').value.trim(), steps:$('f-rsteps').value.trim()};
+      put('recipes', o); toast('Rezept gespeichert'); openRecipe(o.id);
+    }
+  }, function(){ if (!r) setTimeout(function(){ try { $('f-rname').focus(); } catch (x) {} }, 50); });
+}
+/* Rezept in den Essensplan: Tag und Mahlzeit wählen */
+function openPlan(id){
+  var r = S.recipes[id]; if (!r) return;
+  var day = '', slot = 'dinner', has = ingrLines(r.ingr).length;
+  for (var i = 0; i < 14 && !day; i++) { var x = ymd(addDays(today(), i)); if (!(S.meals[x] && S.meals[x].dinner && S.meals[x].dinner.text)) day = x; }
+  day = day || ymd(today());
+  function draw(){
+    var html = '';
+    for (var i = 0; i < 14; i++) {
+      var d = addDays(today(), i), ds = ymd(d), m = S.meals[ds] && S.meals[ds][slot];
+      html += '<button type="button" class="pday' + (ds === day ? ' on' : '') + '" data-act="m-day" data-d="' + ds + '"><b>' + (i === 0 ? 'Heute' : DOW[d.getDay()] + ' ' + fmtShort(d)) + '</b><small>' + (m && m.text ? esc(m.text) : 'frei') + '</small></button>';
+    }
+    $('pl-days').innerHTML = html;
+    var b = document.querySelectorAll('#pl-slot button'); for (var k = 0; k < b.length; k++) b[k].className = b[k].getAttribute('data-v') === slot ? 'on' : '';
+    var c = S.meals[day] && S.meals[day][slot];
+    $('pl-warn').textContent = c && c.text ? 'Ersetzt „' + c.text + '“.' : '';
+  }
+  openModal('<h2>' + esc(r.name) + ' einplanen</h2><div class="wseg" id="pl-slot">' + Object.keys(SLOTS).map(function(s){ return '<button type="button" data-act="m-slot" data-v="' + s + '">' + SLOTS[s] + '</button>'; }).join('') + '</div>' +
+    '<div class="pdays" id="pl-days"></div><div class="clash" id="pl-warn"></div>' +
+    (has ? '<label class="check-row"><input type="checkbox" id="pl-buy" checked> Danach Zutaten für die Einkaufsliste auswählen</label>' : '') +
+    '<div class="actions"><span class="grow"></span><button class="btn" data-act="m-cancel">Abbrechen</button><button class="btn primary" data-act="m-save">Einplanen</button></div>', {
+    'm-day': function(el){ day = el.getAttribute('data-d'); draw(); },
+    'm-slot': function(el){ slot = el.getAttribute('data-v'); draw(); },
+    'm-cancel': closeModal,
+    'm-save': function(){
+      var buy = has && $('pl-buy').checked, doc = S.meals[day] ? clone(S.meals[day]) : {id:day, date:day};
+      doc[slot] = {text:r.name, ingr:str(r.ingr), rid:r.id};
+      put('meals', doc);
+      closeModal(); toast('Eingeplant für ' + DOW[parse(day).getDay()] + ', ' + fmtShort(parse(day)));
+      if (buy) openPick([{from:r.name, ingr:r.ingr}]);
+    }
+  }, draw);
+}
+
+/* ---------- Mehr: Stundenplan, Medizin, Geburtstage ---------- */
+function renderMore(){
+  if (!/^(school|med|bday)$/.test(UI.moreSub)) UI.moreSub = 'school';
+  [['school', 'segSchool', 'schoolBody'], ['med', 'segMed', 'medPane'], ['bday', 'segBday', 'bdayBody']].forEach(function(x){
+    var on = UI.moreSub === x[0]; $(x[1]).className = on ? 'on' : ''; $(x[2]).style.display = on ? '' : 'none';
+  });
+  if (UI.moreSub === 'school') renderSchool(); else if (UI.moreSub === 'med') renderMeds(); else renderBirthdays();
+}
+
+/* ---------- Stundenplan ---------- */
+var SUBJ = {Deutsch:'#d6453d', Mathe:'#3e7cc4', Sachkunde:'#66773a', Englisch:'#e0a12e', Sport:'#1f8a8a', Musik:'#9b6fd0', Kunst:'#e8798f', Religion:'#5d6f86', 'Förderstunde':'#a0583a', 'Betreuung':'#7d8aa0'};
+var DEF_TIMES = [['08:00','08:45'],['08:45','09:30'],['09:50','10:35'],['10:35','11:20'],['11:35','12:20'],['12:20','13:05']];
+var scEdit = false, scBrush = 'Deutsch', scExtra = [];
+function subjColor(s){ if (SUBJ[s]) return SUBJ[s]; var n = 0; for (var i = 0; i < s.length; i++) n = (n * 31 + s.charCodeAt(i)) % 997; return COLORS[n % COLORS.length]; }
+/* Trennstellen für schmale Handy-Spalten */
+function softHyph(s){ return esc(s).replace(/(Sach|Förder|Lern|Arbeits|Haus|Heimat|Werk|Schwim)(?=kunde|unterricht|stunde|zeit|gemeinschaft|aufgaben|men)/g, '$1\u00AD').replace(/^(Betreu|Reli|Eng|Bio|Che|Phy|Geo|Fran|Infor)(?=ung|gion|lisch|logie|mie|sik|grafie|graphie|zösisch|matik)/, '$1\u00AD'); }
+function scKids(){ return kids().filter(function(m){ return S.school[m.id]; }); }
+function scKid(){ var l = scKids(); for (var i = 0; i < l.length; i++) if (l[i].id === UI.kid) return UI.kid; return l.length ? l[0].id : ''; }
+function scTimes(doc){ return Array.isArray(doc.times) && doc.times.length ? doc.times : DEF_TIMES; }
+/* Grund, warum an dem Tag keine Schule ist (unabhängig von den Anzeige-Einstellungen) */
+function schoolFree(mid, ds){
+  var hol = holidays(+ds.substr(0, 4))[ds];
+  if (hol && hol.off) return hol.name;
+  for (var i = 0; i < FERIEN.length; i++) if (ds >= FERIEN[i][0] && ds <= FERIEN[i][1]) return FERIEN[i][2];
+  var w = S.work[ds] && S.work[ds][mid]; if (w && w.s === 'sick') return 'krank';
+  var ev = eventsOn(ds, false).filter(function(e){ return /schulfrei|ferientag/i.test(str(e.title)) && (!(e.members || []).length || e.members.indexOf(mid) >= 0); })[0];
+  return ev ? ev.title : '';
+}
+function schoolOn(mid, ds){
+  var doc = S.school[mid], wd = parse(ds).getDay();
+  if (!doc || schoolFree(mid, ds)) return null;
+  var l = (doc.days && doc.days[wd]) || [], t = scTimes(doc), first = -1, last = -1, sub = [];
+  for (var i = 0; i < t.length; i++) if (l[i]) { if (first < 0) first = i; last = i; if (sub.indexOf(l[i]) < 0) sub.push(l[i]); }
+  return first < 0 ? null : {from:t[first][0], to:t[last][1], sub:sub};
+}
+function schoolCard(ds, title){
+  var l = kids().map(function(m){ var s = schoolOn(m.id, ds); return s ? {m:m, s:s} : null; }).filter(Boolean);
+  if (!l.length) return null;
+  return [1 + l.length * 1.6, tcard(title, 'school', l.map(function(x){
+    return '<div class="twork">' + av(x.m) + '<span><b>' + x.s.from + '–' + x.s.to + '</b><small class="subl">' + esc(x.s.sub.join(' · ')) + '</small></span></div>';
+  }).join(''))];
+}
+function renderSchool(){
+  var have = scKids(), rest = kids().filter(function(m){ return !S.school[m.id]; }), id = scKid(), el = $('schoolBody');
+  if (!kids().length) { setHtml(el, '<div class="empty-state">Lege zuerst in den Einstellungen unter „Familie“ ein Kind an.</div>'); return; }
+  if (!id) {
+    setHtml(el, '<div class="empty-state">Noch kein Stundenplan.<br>Für wen möchtest du beginnen?<br><br><div class="chips" style="-webkit-justify-content:center;justify-content:center">' + rest.map(function(m){ return '<button class="chip" data-act="sc-add" data-id="' + esc(m.id) + '">' + av(m) + esc(m.name) + '</button>'; }).join('') + '</div></div>');
+    return;
+  }
+  var doc = S.school[id], t = scTimes(doc), days = doc.days || {}, td = today(), now = clockText(), free = schoolFree(id, ymd(td)), wd = td.getDay(), html = '<div class="chips">';
+  have.forEach(function(m){ html += '<button class="chip' + (m.id === id ? ' on' : '') + '" data-act="sc-kid" data-id="' + esc(m.id) + '">' + av(m) + esc(m.name) + '</button>'; });
+  if (scEdit) rest.forEach(function(m){ html += '<button class="chip plain add" data-act="sc-add" data-id="' + esc(m.id) + '">+ ' + esc(m.name) + '</button>'; });
+  html += (scEdit ? '' : '<button class="chip plain push" data-act="sc-edit">\u270E Bearbeiten</button>') + '</div>';
+  if (scEdit) {
+    var subs = Object.keys(SUBJ).concat(scExtra);
+    values(S.school).forEach(function(d){ values(d.days || {}).forEach(function(l){ (l || []).forEach(function(s){ if (s && subs.indexOf(s) < 0) subs.push(s); }); }); });
+    html += '<div class="stbar"><span>Fach wählen, dann die Stunden antippen.</span><button class="btn primary" data-act="sc-edit">Fertig</button></div><div class="chips pal">' + subs.map(function(s){ var c = subjColor(s); return '<button class="chip plain' + (scBrush === s ? ' on' : '') + '" data-act="sc-brush" data-s="' + esc(s) + '" style="background:' + tint(c, .2) + '">' + esc(s) + '</button>'; }).join('') +
+      '<button class="chip plain' + (scBrush === '' ? ' on' : '') + '" data-act="sc-brush" data-s="">\u00D7 Leeren</button><button class="chip plain" data-act="sc-subj">+ Fach</button></div>';
+  } else if (free && wd >= 1 && wd <= 5) html += '<div class="hint" style="margin:0 0 8px">Heute keine Schule: ' + esc(free) + '</div>';
+  html += '<div class="stgrid"><div class="strow sthead"><div class="stt"></div>' + [1, 2, 3, 4, 5].map(function(d){ return '<div class="stc' + (d === wd ? ' now' : '') + '">' + DOW[d] + '</div>'; }).join('') + '</div>';
+  t.forEach(function(x, p){
+    html += '<div class="strow"><div class="stt"' + (scEdit ? ' data-act="sc-times"' : '') + '><b>' + (p + 1) + '</b>' + esc(x[0]) + '<br>' + esc(x[1]) + '</div>' + [1, 2, 3, 4, 5].map(function(d){
+      var s = (days[d] || [])[p] || '', live = !scEdit && !free && d === wd && s && x[0] <= now && now < x[1];
+      return '<div class="stc' + (d === wd ? ' now' : '') + '"' + (scEdit ? ' data-act="sc-cell" data-d="' + d + '" data-p="' + p + '"' : '') + '>' + (s ? '<span class="' + (live ? 'live' : '') + '" style="background:' + tint(subjColor(s), .2) + ';border-left-color:' + subjColor(s) + '">' + softHyph(s) + '</span>' : (scEdit ? '<i>+</i>' : '')) + '</div>';
+    }).join('') + '</div>';
+  });
+  html += '</div>';
+  if (scEdit) html += '<div class="actions"><button class="btn" data-act="sc-times">Zeiten ändern</button><span class="grow"></span><button class="btn danger" data-act="sc-del">Plan löschen</button></div>';
+  else html += '<div class="hint" style="margin:10px 4px 0">In Ferien, an Feiertagen und bei „Krank“ blendet die Heute-Seite die Schule aus. Für bewegliche Ferientage einen Termin „Schulfrei“ eintragen.</div>';
+  setHtml(el, html);
+}
+function schoolStart(id){
+  var first = scKids()[0], o = {id:id, days:{}, times:clone(first ? scTimes(S.school[first.id]) : DEF_TIMES)};
+  UI.kid = id; scEdit = true; saveUI(); put('school', o);
+}
+function paintCell(d, p){
+  var id = scKid(); if (!id) return;
+  var o = clone(S.school[id]), l; o.days = o.days || {}; l = o.days[d] = o.days[d] || [];
+  while (l.length <= p) l.push('');
+  l[p] = l[p] === scBrush ? '' : scBrush;
+  put('school', o);
+}
+function openSubject(){
+  openModal('<h2>Eigenes Fach</h2>' + field('Name', '<input class="inp" id="f-subj" type="text" placeholder="z. B. Schwimmen">') + '<div class="actions"><span class="grow"></span><button class="btn" data-act="m-cancel">Abbrechen</button><button class="btn primary" data-act="m-save">Übernehmen</button></div>', {
+    'm-cancel': closeModal,
+    'm-save': function(){ var s = $('f-subj').value.trim(); if (!s) return; if (!SUBJ[s] && scExtra.indexOf(s) < 0) scExtra.push(s); scBrush = s; closeModal(); render(); }
+  }, function(){ $('f-subj').focus(); });
+}
+function openTimes(){
+  var id = scKid(), m = member(id); if (!id) return;
+  var t = clone(scTimes(S.school[id]));
+  function read(){ t = t.map(function(x, i){ return [$('tm' + i + 'a').value, $('tm' + i + 'b').value]; }); }
+  function show(){
+    $('tm-list').innerHTML = t.map(function(x, i){ return '<div class="tmrow"><b>' + (i + 1) + '.</b><input class="inp" type="time" id="tm' + i + 'a" value="' + esc(x[0]) + '"><span>bis</span><input class="inp" type="time" id="tm' + i + 'b" value="' + esc(x[1]) + '"></div>'; }).join('');
+  }
+  openModal('<h2>Schulstunden' + (m ? ' · ' + esc(m.name) : '') + '</h2><div id="tm-list"></div><div class="actions"><button class="btn" data-act="m-add">+ Stunde</button><button class="btn" data-act="m-rem">– Letzte</button><span class="grow"></span><button class="btn" data-act="m-cancel">Abbrechen</button><button class="btn primary" data-act="m-save">Speichern</button></div>', {
+    'm-add': function(){ read(); if (t.length > 11) return; var e = t[t.length - 1][1] || '13:00'; var mm = +e.substr(0, 2) * 60 + +e.substr(3, 2) + 45; if (mm > 1439) mm = 1439; t.push([e, pad(Math.floor(mm / 60)) + ':' + pad(mm % 60)]); show(); },
+    'm-rem': function(){ read(); if (t.length > 1) t.pop(); show(); },
+    'm-cancel': closeModal,
+    'm-save': function(){
+      read();
+      if (t.some(function(x, i){ return !x[0] || !x[1] || x[1] <= x[0] || (i && x[0] < t[i - 1][1]); })) { toast('Bitte die Zeiten prüfen – sie müssen vollständig und aufsteigend sein.'); return; }
+      var o = clone(S.school[id]); o.times = t; put('school', o); closeModal(); toast('Zeiten gespeichert');
+    }
+  }, show);
+}
+
+/* ---------- Medizin ----------
+   Protokoll der Gaben. Abstand und Höchstzahl tragen die Eltern selbst ein (Beipackzettel/Arzt);
+   die App schlägt bewusst keine Dosierungen vor. */
+var medWho = '', medDays = 14;
+function medTs(x){ var d = parse(x.date), t = String(x.time || '00:00').split(':'); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), +t[0], +t[1]).getTime(); }
+function medKey(who, name){ return who + '|' + str(name).trim().toLowerCase().replace(/\s+/g, ' '); }
+function doses(){ return values(S.meds).filter(function(x){ return x && !x.def && x.name && x.date; }).sort(function(a, b){ return medTs(b) - medTs(a); }); }
+function medDefId(who, name){ return 'x' + hash53(medKey(who, name)); }
+function medDef(who, name){ return S.meds[medDefId(who, name)] || {}; }
+function hhmm(ts){ var d = new Date(ts); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+function medWhen(ts){
+  var n = dayDiff(ymd(today()), ymd(new Date(ts))), d = new Date(ts);
+  return (n === 0 ? 'heute' : (n === -1 ? 'gestern' : (n === 1 ? 'morgen' : DOW[d.getDay()] + ' ' + fmtShort(d)))) + ' ' + hhmm(ts);
+}
+function medAgo(ts){ var m = Math.floor((Date.now() - ts) / 60000); if (m < 0) return ''; if (m < 1) return 'gerade eben'; if (m < 60) return 'vor ' + m + ' Min.'; var hr = Math.floor(m / 60); return hr < 48 ? 'vor ' + hr + ' Std.' + (m % 60 && hr < 12 ? ' ' + (m % 60) + ' Min.' : '') : 'vor ' + Math.floor(hr / 24) + ' Tagen'; }
+function numDe(n){ return String(n).replace('.', ','); }
+var H24 = 24 * 3600000;
+/* Hinweise beim Eintragen: Abstand und Anzahl nach den eigenen Angaben */
+function medWarn(who, name, ts, gap, max, exceptId){
+  var k = medKey(who, name), l = doses().filter(function(x){ return x.id !== exceptId && medKey(x.who, x.name) === k; }).map(medTs), out = [];
+  if (gap) {
+    var before = l.filter(function(t){ return t <= ts && ts - t < gap * 3600000; })[0], after = l.filter(function(t){ return t > ts && t - ts < gap * 3600000; }).pop();
+    if (before !== undefined) out.push('Letzte Gabe war ' + medWhen(before) + '. Der eingetragene Abstand von ' + numDe(gap) + ' Std. ist erst ' + medWhen(before + gap * 3600000) + ' um.');
+    else if (after !== undefined) out.push('Um ' + hhmm(after) + ' ist schon eine Gabe eingetragen – weniger als ' + numDe(gap) + ' Std. Abstand.');
+  }
+  if (max) {
+    var most = 0, all = l.concat([ts]);
+    all.forEach(function(t){ if (t >= ts && t < ts + H24) most = Math.max(most, all.filter(function(x){ return x <= t && x > t - H24; }).length); });
+    if (most > max) out.push('Das wäre die ' + most + '. Gabe innerhalb von 24 Std. Eingetragen sind höchstens ' + max + '.');
+  }
+  if (ts > Date.now() + 5 * 60000) out.push('Der Zeitpunkt liegt in der Zukunft.');
+  return out;
+}
+/* Pro Person und Medikament der letzte Stand */
+function medCurrent(hours){
+  var by = {}, out = [], now = Date.now();
+  doses().forEach(function(x){
+    var k = medKey(x.who, x.name), t = medTs(x);
+    if (!by[k]) { if (now - t > hours * 3600000) { by[k] = {skip:1}; return; } by[k] = {last:x, ts:t, n24:0, def:medDef(x.who, x.name)}; out.push(by[k]); }
+    if (!by[k].skip && t <= now && now - t < H24) by[k].n24++;
+  });
+  return out;
+}
+function medStatus(c){
+  var g = +c.def.gap || 0, mx = +c.def.max || 0, end = c.ts + g * 3600000, s = [], wait = g && end > Date.now(), full = mx && c.n24 >= mx;
+  if (g) s.push(wait ? '<span class="mbad">Abstand (' + numDe(g) + ' Std.) bis ' + medWhen(end).replace('heute ', '') + '</span>' : 'Abstand (' + numDe(g) + ' Std.) um seit ' + medWhen(end).replace('heute ', ''));
+  if (mx) s.push(full ? '<span class="mbad">' + c.n24 + ' von höchstens ' + mx + ' in 24 Std.</span>' : c.n24 + ' von höchstens ' + mx + ' in 24 Std.');
+  else if (c.n24 > 1) s.push(c.n24 + '\u00D7 in 24 Std.');
+  return s.join(' · ');
+}
+function renderMeds(){
+  medSyncNote();
+  var all = doses(), whos = {}, html = '';
+  if (!all.length) { setHtml($('medBody'), '<div class="empty-state">Noch nichts eingetragen.<br>Hier haltet ihr fest, wer wann welche Medizin bekommen hat – auf allen Geräten sichtbar.<br><br><button class="btn primary" data-act="med-new">Erste Gabe eintragen</button></div>'); return; }
+  all.forEach(function(x){ whos[x.who] = 1; });
+  if (medWho && !whos[medWho]) medWho = '';
+  var ms = S.members.filter(function(m){ return whos[m.id]; });
+  if (ms.length > 1) html += '<div class="chips"><button class="chip plain' + (medWho ? '' : ' on') + '" data-act="med-who" data-id="">Alle</button>' + ms.map(function(m){ return '<button class="chip' + (medWho === m.id ? ' on' : '') + '" data-act="med-who" data-id="' + esc(m.id) + '">' + av(m) + esc(m.name) + '</button>'; }).join('') + '</div>';
+  var cur = medCurrent(72).filter(function(c){ return !medWho || c.last.who === medWho; });
+  if (cur.length) {
+    html += '<div class="cat-title">Aktuell</div>' + cur.map(function(c){
+      var x = c.last, m = member(x.who), st = medStatus(c);
+      return '<div class="medcard">' + (m ? av(m) : '') + '<div class="mt"><b>' + esc(x.name) + '</b>' + (x.dose ? ' <span class="qtyl" style="margin-left:2px">' + esc(x.dose) + '</span>' : '') + '<div>' + (m ? esc(m.name) + ', ' : '') + medWhen(c.ts) + (medAgo(c.ts) ? ' <span class="mago">(' + medAgo(c.ts) + ')</span>' : '') + '</div>' + (st ? '<small>' + st + '</small>' : '') + '</div><button class="btn" data-act="med-again" data-id="' + esc(x.id) + '">Erneut</button></div>';
+    }).join('');
+  }
+  var lim = ymd(addDays(today(), -medDays)), list = all.filter(function(x){ return !medWho || x.who === medWho; }), shown = list.filter(function(x){ return x.date >= lim; }), day = '';
+  html += '<div class="cat-title">Verlauf</div>';
+  shown.forEach(function(x){
+    var m = member(x.who);
+    if (x.date !== day) { if (day) html += '</div>'; day = x.date; var n = dayDiff(ymd(today()), day), d = parse(day); html += '<div class="mday">' + (n === 0 ? 'Heute' : (n === -1 ? 'Gestern' : DOW_LONG[d.getDay()] + ', ' + fmtShort(d))) + '</div><div class="set-list">'; }
+    html += '<button class="set-row med" data-act="med-edit" data-id="' + esc(x.id) + '"><span class="mtime">' + esc(x.time) + '</span>' + (m ? av(m) : '') + '<span class="st">' + esc(x.name) + (x.dose ? '<span class="qtyl">' + esc(x.dose) + '</span>' : '') + (x.note ? '<small>' + esc(x.note) + '</small>' : '') + '</span></button>';
+  });
+  if (day) html += '</div>'; else html += '<span class="empty">In den letzten ' + medDays + ' Tagen nichts eingetragen.</span>';
+  html += '<div class="actions">' + (list.length > shown.length ? '<button class="btn" data-act="med-more">Ältere anzeigen</button>' : '') + '<button class="btn" data-act="med-copy">Verlauf kopieren</button></div><div class="hint" style="margin:8px 0 0">Zum Beispiel für den Kinderarzt.</div>';
+  setHtml($('medBody'), html);
+}
+function medText(){
+  var l = doses().filter(function(x){ return !medWho || x.who === medWho; }).slice().reverse();
+  return 'Medizin-Protokoll\n' + l.map(function(x){ var m = member(x.who); return fmtD(parse(x.date)) + ' ' + x.time + ' – ' + (m ? m.name + ': ' : '') + x.name + (x.dose ? ', ' + x.dose : '') + (x.note ? ' (' + x.note + ')' : ''); }).join('\n');
+}
+function openMed(id, again){
+  var x = id ? S.meds[id] : null, n = new Date(), src = x || again || {};
+  var who = src.who || medWho || '', open = false;
+  function names(){
+    var seen = {}, out = [];
+    doses().forEach(function(d){ var k = medKey('', d.name); if ((!who || d.who === who) && !seen[k]) { seen[k] = 1; out.push(d); } });
+    return out.slice(0, 6);
+  }
+  var touched = false;   /* selbst eingetippte Grenzen nicht überschreiben */
+  function fillDef(){ if (touched) { paint(); return; } var d = medDef(who, $('f-mname').value); $('f-mgap').value = d.gap ? numDe(d.gap) : ''; $('f-mmax').value = d.max || ''; if (d.gap || d.max) open = true; paint(); }
+  function num(k){ var v = parseFloat(String($(k).value).replace(',', '.')); return v > 0 ? v : 0; }
+  function paint(){
+    var b = document.querySelectorAll('#f-mwho .chip');
+    for (var i = 0; i < b.length; i++) b[i].className = 'chip' + (b[i].getAttribute('data-id') === who ? ' on' : '');
+    var q = $('f-mname').value.trim(), l = names().filter(function(d){ return medKey('', d.name) !== medKey('', q); });
+    $('f-msugg').innerHTML = !x && l.length ? '<span class="flabel">Zuletzt:</span>' + l.map(function(d){ return '<button type="button" class="chip" data-act="m-mname" data-id="' + esc(d.id) + '">' + esc(d.name) + '</button>'; }).join('') : '';
+    $('w-mlim').style.display = open ? '' : 'none'; $('b-mlim').style.display = open ? 'none' : '';
+    var w = [], last = '';
+    if (who && q && $('f-mdate').value && $('f-mtime').value) {
+      var ts = medTs({date:$('f-mdate').value, time:$('f-mtime').value}), k = medKey(who, q);
+      w = medWarn(who, q, ts, num('f-mgap'), Math.floor(num('f-mmax')), x && x.id);
+      var p = doses().filter(function(d){ return medKey(d.who, d.name) === k && (!x || d.id !== x.id) && medTs(d) <= ts; })[0];
+      if (p && !w.length) last = 'Davor zuletzt: ' + medWhen(medTs(p)) + (p.dose ? ', ' + p.dose : '');
+    }
+    $('w-mwarn').innerHTML = w.length ? '<div class="alertbar warn">\u26A0\uFE0F ' + w.map(esc).join('<br>') + '</div>' : (last ? '<div class="hint" style="margin:0 0 10px">' + esc(last) + '</div>' : '');
+  }
+  openModal('<h2>' + (x ? 'Eintrag bearbeiten' : 'Medizin eintragen') + '</h2>' +
+    field('Wer hat sie bekommen?', '<div class="chips" id="f-mwho" style="margin:0">' + S.members.map(function(m){ return '<button type="button" class="chip" data-act="m-mwho" data-id="' + esc(m.id) + '">' + av(m) + esc(m.name) + '</button>'; }).join('') + '</div>') +
+    '<div class="row2">' + field('Medikament', '<input class="inp" id="f-mname" type="text" value="' + esc(src.name || '') + '" placeholder="Name wie auf der Packung" autocomplete="off">') + '<div class="field nar"><label class="lbl">Menge</label><input class="inp" id="f-mdose" type="text" value="' + esc(src.dose || '') + '" placeholder="optional"></div></div>' +
+    '<div class="chips freq" id="f-msugg"></div>' +
+    '<div class="row2">' + field('Tag', '<input class="inp" id="f-mdate" type="date" value="' + (x ? esc(x.date) : ymd(n)) + '">') + field('Uhrzeit', '<input class="inp" id="f-mtime" type="time" value="' + (x ? esc(x.time) : pad(n.getHours()) + ':' + pad(n.getMinutes())) + '">') + '</div>' +
+    '<div id="w-mwarn"></div>' +
+    field('Notiz', '<input class="inp" id="f-mnote" type="text" value="' + esc(x ? x.note || '' : '') + '" placeholder="optional, z. B. Temperatur">') +
+    '<button type="button" class="linkbtn" id="b-mlim" data-act="m-mlim">+ Mindestabstand oder Höchstzahl hinterlegen</button>' +
+    '<div id="w-mlim"><div class="row2">' + field('Mindestabstand (Std.)', '<input class="inp" id="f-mgap" type="text" inputmode="decimal">') + field('Höchstens in 24 Std.', '<input class="inp" id="f-mmax" type="text" inputmode="numeric">') + '</div>' +
+    '<div class="hint">Bitte aus dem Beipackzettel oder vom Arzt übernehmen. Gilt für diese Person und dieses Medikament. Gleiche Wirkstoffe unter anderem Namen (z. B. Saft und Zäpfchen) erkennt die App nicht.</div></div>' +
+    '<div class="actions">' + (x ? '<button class="btn danger" data-act="m-del">Löschen</button>' : '') + '<span class="grow"></span><button class="btn" data-act="m-cancel">Abbrechen</button><button class="btn primary" data-act="m-save">Speichern</button></div>', {
+    'm-mwho': function(el){ who = el.getAttribute('data-id'); fillDef(); },
+    'm-mname': function(el){ var d = S.meds[el.getAttribute('data-id')]; if (!d) return; $('f-mname').value = d.name; if (who && d.who === who) $('f-mdose').value = d.dose || ''; modalDirty = true; fillDef(); },
+    'm-mlim': function(){ open = true; paint(); },
+    'm-cancel': closeModal,
+    'm-del': function(){ closeModal(); delUndo('meds', [x.id], 'Eintrag gelöscht'); },
+    'm-save': function(){
+      var name = $('f-mname').value.trim(), date = $('f-mdate').value, time = $('f-mtime').value;
+      if (!who) { toast('Bitte auswählen, wer die Medizin bekommen hat.'); return; }
+      if (!name) { toast('Bitte das Medikament eintragen.'); return; }
+      if (!date || !time) { toast('Bitte Tag und Uhrzeit eintragen.'); return; }
+      var gt = $('f-mgap').value.trim(), mt = $('f-mmax').value.trim(), gap = num('f-mgap'), max = Math.floor(num('f-mmax'));
+      if ((gt && !(gap > 0 && /^\d+([.,]\d+)?$/.test(gt))) || (mt && !(max > 0 && /^\d+$/.test(mt)))) { toast('Abstand und Höchstzahl bitte als Zahl eintragen.'); return; }
+      batch(function(){
+        put('meds', {id:x ? x.id : uid('d'), who:who, name:name, dose:$('f-mdose').value.trim(), date:date, time:time, note:$('f-mnote').value.trim()});
+        var d = medDef(who, name);
+        if ((+d.gap || 0) !== gap || (+d.max || 0) !== max) put('meds', {id:medDefId(who, name), def:true, who:who, name:name, gap:gap, max:max});
+      });
+      closeModal(); toast('Eingetragen');
+    }
+  }, function(){
+    fillDef();
+    ['f-mgap', 'f-mmax'].forEach(function(k){ $(k).addEventListener('input', function(){ touched = true; }); });
+    $('f-mname').oninput = fillDef;
+    ['f-mdate', 'f-mtime', 'f-mgap', 'f-mmax'].forEach(function(k){ $(k).oninput = $(k).onchange = paint; });
+  });
 }
 
 function renderMeals(){
@@ -1535,9 +2044,9 @@ function renderMeals(){
     html += '<div class="meal-row' + (ds === td ? ' today' : '') + dayClasses(ds) + '"><div class="day-head"><div class="dow">' + DOW[d.getDay()] + '</div><div class="dnum">' + d.getDate() + '</div><div class="dmon">' + MON[d.getMonth()] + '</div></div><div class="meal-slots">';
     Object.keys(SLOTS).forEach(function(slot){
       var s = m[slot] || {};
-      var ing = str(s.ingr).split(/\n|,/).map(function(x){ return x.trim(); }).filter(Boolean);
+      var ing = ingrLines(s.ingr);
       html += '<button class="slot" data-act="meal-edit" data-date="' + ds + '" data-slot="' + slot + '"><span class="slot-label">' + SLOTS[slot] + '</span>' +
-        (s.text ? '<span class="slot-text">' + esc(s.text) + '</span>' : '<span class="slot-text ph">+ eintragen</span>') +
+        (s.text ? '<span class="slot-text">' + (recipeFor(s) ? '\uD83D\uDCD6 ' : '') + esc(s.text) + '</span>' : '<span class="slot-text ph">+ eintragen</span>') +
         (ing.length ? '<span class="ing">' + esc(ing.join(', ')) + '</span>' : '') + '</button>';
     });
     html += '</div></div>';
@@ -1698,6 +2207,8 @@ function searchAll(q){
   values(S.todos).forEach(function(x){ if (hit(str(x.text))) rest.push({icon:'\u2705', t:x.text, s:'ToDo' + (x.done ? ' · erledigt' : ''), a:'todo', id:x.id}); });
   values(S.notes).forEach(function(x){ if (hit(str(x.title) + ' ' + str(x.text))) rest.push({icon:'\uD83D\uDCDD', t:x.title || 'Notiz', s:str(x.text).substr(0, 80), a:'note', id:x.id}); });
   openItems().forEach(function(x){ if (hit(str(x.text))) rest.push({icon:'\uD83D\uDED2', t:x.text, s:'Einkaufsliste', a:'shop', id:x.id}); });
+  recipeList().forEach(function(r){ if (hit(r.name + ' ' + str(r.ingr))) rest.push({icon:'\uD83D\uDCD6', t:r.name, s:'Rezept', a:'rec', id:r.id}); });
+  doses().filter(function(x){ var m = member(x.who); return hit(x.name + ' ' + (m ? m.name : '') + ' Medizin'); }).slice(0, 8).forEach(function(x){ var m = member(x.who); rest.push({icon:'\uD83D\uDC8A', t:x.name, s:(m ? m.name + ' · ' : '') + medWhen(medTs(x)), a:'med', id:x.id}); });
   bdList().forEach(function(b){ if (hit(b.name)) rest.push({icon:'\uD83C\uDF82', t:b.name, s:'Geburtstag · ' + full(ymd(nextBd(b, today()))), a:'bday', id:b.id}); });
   up.sort(function(a, b){ return a.k < b.k ? -1 : 1; }); past.sort(function(a, b){ return a.k > b.k ? -1 : 1; });
   return up.slice(0, 25).concat(rest.slice(0, 25), past.slice(0, 25));
@@ -1718,9 +2229,11 @@ function openSearch(){
       function go(tab, sub){ UI.tab = tab; if (sub) UI.notesSub = sub; saveUI(); render(); }
       closeModal();
       if (a === 'ev') { UI.calRef = parse(d); UI.filter = []; go('cal'); openEvent(id, d); }
-      else if (a === 'meal') { UI.mealRef = parse(d); go('meal'); openMeal(d, id); }
+      else if (a === 'meal') { UI.mealRef = parse(d); UI.mealSub = 'plan'; go('meal'); openMeal(d, id); }
       else if (a === 'todo') { go('notes', 'todo'); openTodo(id); }
       else if (a === 'note') { go('notes', 'notes'); openNote(id); }
+      else if (a === 'rec') { UI.mealSub = 'rec'; go('meal'); openRecipe(id); }
+      else if (a === 'med' || a === 'bday') { UI.moreSub = a; go('more'); }
       else go(a);
     }
   }, function(){ modalSafe = true; $('q-in').oninput = show; show(); $('q-in').focus(); });
@@ -1931,16 +2444,17 @@ function openWork(ds){
 function openMeal(ds, slot){
   var doc = S.meals[ds] ? clone(S.meals[ds]) : {id:ds, date:ds};
   var cur = doc[slot] || {};
-  var d = parse(ds), dishes = pastDishes();
+  var d = parse(ds), dishes = suggestDishes();
   var html = '<h2>' + SLOTS[slot] + ' · ' + DOW[d.getDay()] + ' ' + fmtShort(d) + '</h2>' +
     field('Gericht', '<input class="inp" id="f-meal" type="text" value="' + esc(cur.text || '') + '" placeholder="z. B. Spaghetti Bolognese">') +
-    '<div class="chips freq" id="f-msug"></div>' +
+    '<div class="chips freq" id="f-msug"></div><div id="f-mrec"></div>' +
     field('Zutaten', '<textarea class="inp" id="f-ingr" placeholder="Eine Zutat pro Zeile">' + esc(cur.ingr || '') + '</textarea>') +
     '<div class="actions">' + (cur.text ? '<button class="btn danger" data-act="m-clear">Leeren</button>' : '') +
     '<button class="btn" data-act="m-toshop">🛒 Zutaten auf Einkaufsliste</button><span class="grow"></span>' +
     '<button class="btn" data-act="m-cancel">Abbrechen</button><button class="btn primary" data-act="m-save">Speichern</button></div>';
   function save(){
     doc[slot] = {text:$('f-meal').value.trim(), ingr:$('f-ingr').value.trim()};
+    var rc = recipeFor(doc[slot]); if (rc) doc[slot].rid = rc.id;
     var empty = Object.keys(SLOTS).every(function(k){ return !doc[k] || (!doc[k].text && !doc[k].ingr); });
     if (empty) { if (S.meals[ds]) del('meals', ds); } else put('meals', doc);
   }
@@ -1949,12 +2463,15 @@ function openMeal(ds, slot){
     'm-save': function(){ save(); closeModal(); },
     'm-clear': function(){ $('f-meal').value = ''; $('f-ingr').value = ''; save(); closeModal(); },
     'm-toshop': function(){
-      var lines = splitItems($('f-ingr').value);
-      if (!lines.length) { toast('Erst Zutaten eintragen.'); return; }
+      if (!ingrLines($('f-ingr').value).length) { toast('Erst Zutaten eintragen.'); return; }
       save();
-      var n = addShopLines(lines);
-      closeModal();
-      toast(n ? n + ' Zutat' + (n > 1 ? 'en' : '') + ' auf die Einkaufsliste gesetzt' : 'Alles steht schon auf der Liste');
+      openPick([{from:$('f-meal').value.trim(), ingr:$('f-ingr').value}]);
+    },
+    'm-rshow': function(el){ save(); openRecipe(el.getAttribute('data-id')); },
+    'm-rsave': function(){
+      var nm = $('f-meal').value.trim(), id = 'r' + hash53(nm.toLowerCase());
+      put('recipes', {id:S.recipes[id] ? uid('r') : id, name:nm, ingr:$('f-ingr').value.trim(), steps:''});
+      dishes = suggestDishes(); sug(); toast('Als Rezept gespeichert');
     },
     'm-msug': function(el){
       var x = dishes[+el.getAttribute('data-i')]; if (!x) return;
@@ -1964,8 +2481,11 @@ function openMeal(ds, slot){
   }, function(){ $('f-meal').oninput = sug; sug(); });
   function sug(){
     var q = $('f-meal').value.trim().toLowerCase(), l = [];
-    dishes.forEach(function(x, i){ if (x.text.toLowerCase() !== q && (!q || x.text.toLowerCase().indexOf(q) >= 0) && l.length < 8) l.push('<button type="button" class="chip" data-act="m-msug" data-i="' + i + '">' + esc(x.text) + '</button>'); });
-    $('f-msug').innerHTML = l.length ? '<span class="flabel">Schon gekocht:</span>' + l.join('') : '';
+    dishes.forEach(function(x, i){ if (x.text.toLowerCase() !== q && (!q || x.text.toLowerCase().indexOf(q) >= 0) && l.length < 8) l.push('<button type="button" class="chip" data-act="m-msug" data-i="' + i + '">' + (x.rid ? '\uD83D\uDCD6 ' : '') + esc(x.text) + '</button>'); });
+    $('f-msug').innerHTML = l.length ? '<span class="flabel">Vorschläge:</span>' + l.join('') : '';
+    var nm = $('f-meal').value.trim(), r = nm && recipeFor({text:nm});
+    $('f-mrec').innerHTML = r ? '<button type="button" class="linkbtn" data-act="m-rshow" data-id="' + esc(r.id) + '">\uD83D\uDCD6 Rezept ansehen</button>' : (nm.length > 2 ? '<button type="button" class="linkbtn" data-act="m-rsave">Als Rezept speichern</button>' : '');
+    fixEmoji($('f-msug'));
   }
 }
 /* Alle bisherigen Gerichte, häufigste zuerst, mit den zuletzt eingetragenen Zutaten */
@@ -2111,7 +2631,7 @@ function settingsHtml(page){
         return '<div class="set-row" style="cursor:default"><span class="si">🎂</span><span class="st">' + esc(b.name) + '<small>' + +b.date.substr(8, 2) + '. ' + MON_LONG[+b.date.substr(5, 2) - 1] + (y > 1900 ? ' ' + y : '') + '</small></span>' +
           '<button class="edit" data-act="m-bd-edit" data-id="' + esc(b.id) + '">✎</button><button class="del" data-act="m-bd-del" data-id="' + esc(b.id) + '">×</button></div>';
       }).join('') + '</div>' : '<div class="hint">Noch keine Geburtstage eingetragen.</div>') +
-      '<div class="hint">Geburtstage erscheinen im Kalender, auf der Heute-Seite und im Reiter „Geburtstage“.</div>';
+      '<div class="hint">Geburtstage erscheinen im Kalender, auf der Heute-Seite und im Reiter „Mehr“.</div>';
   } else if (page === 'kids') {
     var k = ex.kids, nk = k.on ? nextKids(4) : [];
     html = backBtn() + '<h2>Kinderwochenende</h2>' +
@@ -2880,7 +3400,7 @@ function syncCfg(retry){
     // Arbeitsstatus und Essensplan, Tag für Tag
     mergeMap('work', remote.work, remote.gone, flags);
     mergeMap('meals', remote.meals, remote.gone, flags);
-    mergeMap('birthdays', remote.birthdays, remote.gone, flags);
+    ['birthdays', 'recipes', 'meds', 'school'].forEach(function(c){ mergeMap(c, remote[c], remote.gone, flags); });
     // Einzeln gelöschte Termine von Serien
     var rsk = remote.skips || {};
     values(S.events).forEach(function(ev){
@@ -2915,7 +3435,9 @@ function syncCfg(retry){
     values(S.events).forEach(function(ev){ if (ev.msId && Array.isArray(ev.skip) && ev.skip.length) skips[ev.msId] = ev.skip; });
     values(S.notes).forEach(function(n){ if (n.msId && n.color) nc[n.msId] = {c:n.color, t:n.colorAt || 0}; });
     var body = {app:'familienplaner', version:2, cfg:{updated:S.cfgUpdated, members:S.members, pattern:S.pattern, extra:S.extra}, birthdays:S.birthdays,
-      work:S.work, meals:S.meals, gone:S.gone, skips:skips, noteColors:nc, cats:lcats};
+      work:S.work, meals:S.meals, recipes:S.recipes, meds:S.meds, school:S.school, gone:S.gone, skips:skips, noteColors:nc, cats:lcats};
+    /* Bereiche, die erst eine neuere App-Version kennt, unverändert mitnehmen */
+    Object.keys(remote).forEach(function(k){ if (!(k in body) && ['members', 'pattern', 'updated'].indexOf(k) < 0) body[k] = remote[k]; });
     return gx('PUT', path + ':/content', body, etag ? {'If-Match':etag} : undefined).then(function(){ return flags.local; }, function(e){
       if (e && e.status === 412 && !retry) return syncCfg(true).then(function(c){ return c || flags.local; });
       throw e;
@@ -3032,7 +3554,7 @@ var msTick = 0;
 setInterval(function(){
   msTick++;
   if (!MS.active || document.visibilityState === 'hidden' || MS.busy || MS.timer || Date.now() < MS.nextTry) return;
-  if (MS.needFull || Date.now() - (MS.lastFull || 0) > 60000) msSync(false, false);
+  if (MS.needFull || Date.now() - (MS.lastFull || 0) > (medView() ? 14000 : 60000)) msSync(false, false);
   else if (UI.tab === 'shop' || ((UI.tab === 'today' || (UI.tab === 'notes' && UI.notesSub === 'todo')) && msTick % 2 === 0)) msSync(false, true);
 }, 5000);
 document.addEventListener('visibilitychange', function(){
@@ -3079,12 +3601,14 @@ document.addEventListener('click', function(e){
   if (e.target === $('modal')) { tryClose(); return; }
   if (!el) return;
   var act = el.getAttribute('data-act');
-  if (modalHandlers && act.indexOf('m-') === 0) { if (/^m-(member|who|cat|ncolor|wseg|color)$/.test(act)) modalDirty = true; if (modalHandlers[act]) { e.preventDefault(); modalHandlers[act](el); } return; }
+  if (modalHandlers && act.indexOf('m-') === 0) { if (/^m-(member|who|cat|ncolor|wseg|color|mwho|slot|day)$/.test(act)) modalDirty = true; if (modalHandlers[act]) { e.preventDefault(); modalHandlers[act](el); } return; }
   var ds = el.getAttribute('data-date');
   switch (act) {
     case 'tab':
       UI.tab = el.getAttribute('data-tab');
       if (UI.tab === 'todo') { UI.tab = 'notes'; UI.notesSub = 'todo'; }
+      if (/^(school|med|bday)$/.test(UI.tab)) { UI.moreSub = UI.tab; UI.tab = 'more'; }
+      scEdit = false; medFresh();
       saveUI(); render(); $('main').scrollTop = 0; break;
     case 'settings': if (el.id === 'sync' && syncState === 'ms-login' && msClientId()) { toast('Weiter zur Microsoft-Anmeldung …'); msLogin(false); break; } openSettings(el.id === 'sync' ? 'sync' : 'main'); break;
     case 'bday-edit': openSettings('bday'); break;
@@ -3092,7 +3616,8 @@ document.addEventListener('click', function(e){
       if (UI.tab === 'today') openEvent(null, ymd(today()));
       else if (UI.tab === 'cal') openEvent(null, UI.calMode !== 'month' && ymd(weekStart(UI.calRef)) !== ymd(weekStart(today())) ? ymd(weekStart(UI.calRef)) : ymd(today()));
       else if (UI.tab === 'notes') openNote(null);
-      else if (UI.tab === 'bday') openSettings('bday');
+      else if (UI.tab === 'more') openMed(null);
+      else if (UI.tab === 'meal') openRecipeEdit(null);
       else if (UI.tab === 'shop') $('shopInput').focus();
       break;
     case 'cal-prev': UI.calRef = UI.calMode !== 'month' ? addDays(UI.calRef, -7) : new Date(UI.calRef.getFullYear(), UI.calRef.getMonth() - 1, 1); render(); break;
@@ -3107,6 +3632,24 @@ document.addEventListener('click', function(e){
     case 'day-add': openEvent(null, ds); break;
     case 'ev-edit': openEvent(el.getAttribute('data-id'), ds); break;
     case 'month-day': openDay(ds); break;
+    case 'sub': UI[el.getAttribute('data-k')] = el.getAttribute('data-sub'); scEdit = false; saveUI(); render(); $('main').scrollTop = 0; medFresh(); break;
+    case 'rec-new': openRecipeEdit(null); break;
+    case 'rec-open': openRecipe(el.getAttribute('data-id')); break;
+    case 'rec-import': importDishes(); break;
+    case 'med-new': openMed(null); break;
+    case 'med-again': openMed(null, S.meds[el.getAttribute('data-id')]); break;
+    case 'med-edit': openMed(el.getAttribute('data-id')); break;
+    case 'med-who': medWho = el.getAttribute('data-id') || ''; render(); break;
+    case 'med-more': medDays += 60; render(); break;
+    case 'med-copy': copyText(medText()); break;
+    case 'sc-kid': UI.kid = el.getAttribute('data-id'); scEdit = false; saveUI(); render(); break;
+    case 'sc-add': schoolStart(el.getAttribute('data-id')); break;
+    case 'sc-edit': scEdit = !scEdit; render(); break;
+    case 'sc-brush': scBrush = el.getAttribute('data-s'); render(); break;
+    case 'sc-subj': openSubject(); break;
+    case 'sc-times': openTimes(); break;
+    case 'sc-del': armDelete(el, function(){ scEdit = false; delUndo('school', [scKid()], 'Stundenplan gelöscht'); }); break;
+    case 'sc-cell': paintCell(+el.getAttribute('data-d'), +el.getAttribute('data-p')); break;
     case 'fam-add': openEvent(null, ds, el.getAttribute('data-id')); break;
     case 'undo': var uf = undoFn; undoFn = null; $('toast').className = ''; if (uf) uf(); break;
     case 'search': openSearch(); break;
@@ -3160,9 +3703,9 @@ $('shopForm').addEventListener('submit', function(e){
      Änderungen vom iPad nach Outlook / To Do. Neue Einträge vom iPad werden per
      „Reservierung“ (claim) von genau einem Gerät an Microsoft übergeben – keine Doppelten. */
 var RELAY_KEY = 'familienplaner-relay', DEVICE_KEY = 'familienplaner-device';
-var RELAY_COLS = ['events', 'shopping', 'notes', 'todos', 'meals', 'work', 'birthdays'];
+var RELAY_COLS = ['events', 'shopping', 'notes', 'todos', 'meals', 'work', 'birthdays', 'recipes', 'meds', 'school'];
 var DEVICE_ID = (function(){ try { var d = localStorage.getItem(DEVICE_KEY); if (!d) { d = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); localStorage.setItem(DEVICE_KEY, d); } return d; } catch (e) { return 'd' + Math.random().toString(36).slice(2, 10); } })();
-var RELAY = {cfg:null, busy:false, again:false, timer:null, etag:'', sha:'', remoteCanon:'', last:0, lastErr:'', owned:{}, tick:0, rev:-1, fails:0, nextTry:0};
+var RELAY = {cfg:null, busy:false, again:false, timer:null, etag:'', sha:'', remoteCanon:'', last:0, lastErr:'', owned:{}, rest:{}, tick:0, rev:-1, fails:0, nextTry:0};
 try { RELAY.cfg = JSON.parse(localStorage.getItem(RELAY_KEY) || 'null'); } catch (e) {}
 function relayOn(){ var c = RELAY.cfg; return !db && !!(c && c.owner && c.repo && c.token); }
 function relayOnly(){ return relayOn() && RELAY.cfg.mode === 'only'; }
@@ -3217,6 +3760,7 @@ function contentOf(x){ var y = relayItem(x); delete y.updated; delete y.claim; d
 function relayPayload(){
   var cols = {};
   RELAY_COLS.forEach(function(col){ var o = {}; values(S[col]).forEach(function(x){ if (x && x.id) o[x.id] = relayItem(x); }); cols[col] = o; });
+  Object.keys(RELAY.rest).forEach(function(k){ cols[k] = RELAY.rest[k]; });
   return {app:'familienplaner-relay', v:1, cfg:{updated:S.cfgUpdated || 0, members:S.members, pattern:S.pattern, extra:S.extra}, cols:cols, gone:S.gone, alias:S.alias};
 }
 /* Deterministische ID für Einträge aus Microsoft, damit alle Geräte dieselbe ID nutzen */
@@ -3238,6 +3782,8 @@ function msCanPush(l){
 }
 /* Zusammenführen: neuere Änderung gewinnt, Löschungen über „gone“, Doppelte über msId */
 function relayMerge(R){
+  RELAY.rest = {};
+  Object.keys(R.cols || {}).forEach(function(k){ if (RELAY_COLS.indexOf(k) < 0) RELAY.rest[k] = R.cols[k]; });
   var changed = {any:false, slow:false};
   function mark(col){ changed.any = true; if (!QUICK[col]) changed.slow = true; }
   var rg = R.gone || {};
@@ -3520,7 +4066,7 @@ setInterval(function(){
     if (UI.tab !== 'today') { UI.tab = 'today'; UI.calRef = today(); UI.mealRef = today(); render(); $('main').scrollTop = 0; }
   }
   /* Heute-Seite aktuell halten: vergangene und laufende Termine */
-  if (UI.tab === 'today' && !modalHandlers && UI.lastMin !== clockText()) { UI.lastMin = clockText(); render(); }
+  if ((UI.tab === 'today' || medView()) && !modalHandlers && UI.lastMin !== clockText()) { UI.lastMin = clockText(); render(); }
 }, 15000);
 setInterval(function(){
   var t = ymd(today());
@@ -3532,7 +4078,7 @@ function typingNow(){ var a = document.activeElement; return !!a && (a.tagName =
 (function(){
   var x0 = 0, y0 = 0, t0 = 0, ok = false;
   $('main').addEventListener('touchstart', function(e){
-    ok = e.touches.length === 1 && (UI.tab === 'cal' || UI.tab === 'meal');
+    ok = e.touches.length === 1 && (UI.tab === 'cal' || (UI.tab === 'meal' && UI.mealSub !== 'rec'));
     for (var n = e.target; ok && n && n !== this; n = n.parentNode) if (n.scrollWidth > n.clientWidth + 4 && /fscroll|chips/.test(n.className || '')) ok = false;
     if (ok) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); }
   });
